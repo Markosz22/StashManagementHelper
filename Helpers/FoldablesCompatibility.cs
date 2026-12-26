@@ -1,5 +1,7 @@
 using BepInEx.Bootstrap;
 using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
+
 
 namespace StashManagementHelper.Helpers;
 
@@ -22,7 +24,7 @@ public static class FoldablesCompatibility
     /// <param name="logger">Logger instance for logging detection results.</param>
     public static void Initialize(ManualLogSource logger)
     {
-        IsFoldablesInstalled = Chainloader.PluginInfos.ContainsKey(FoldablesPluginGuid);
+        IsFoldablesInstalled = IL2CPPChainloader.Instance.Plugins.ContainsKey(FoldablesPluginGuid);
 
         if (IsFoldablesInstalled)
         {

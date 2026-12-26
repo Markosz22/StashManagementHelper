@@ -2,17 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Threading.Tasks;
+using System.Threading;
 using Comfort.Common;
 using EFT;
 using EFT.Trading;
-using SPT.Reflection.Utils;
+using SPTushonka.Reflection.Utils;
+using Il2CppSystem.Threading.Tasks;
 
 namespace StashManagementHelper.Helpers;
 
 public static class TraderExtensions
 {
-    private static readonly FieldInfo SupplyDataField = typeof(Trader).GetField("_supplyData", BindingFlags.NonPublic | BindingFlags.Instance);
+    // private static readonly FieldInfo SupplyDataField = typeof(Trader).GetField("_supplyData", BindingFlags.NonPublic | BindingFlags.Instance);
     private static IEftSession _session;
     private static DateTime _lastUpdate = DateTime.MinValue;
 
@@ -26,7 +27,7 @@ public static class TraderExtensions
 
     public static SupplyData GetSupplyData(this Trader trader)
     {
-        return SupplyDataField?.GetValue(trader) as SupplyData;
+        return trader._supplyData;
     }
 
     /// <summary>
@@ -34,7 +35,6 @@ public static class TraderExtensions
     /// </summary>
     public static void EnsureSupplyDataUpdated()
     {
-        if (SupplyDataField == null) return;
         if (DateTime.UtcNow - _lastUpdate < CacheDuration) return;
 
         var tradersNeedingData = Traders.Where(t => t.GetSupplyData() == null).ToList();
@@ -46,7 +46,6 @@ public static class TraderExtensions
 
         var session = Session;
         if (session == null) return;
-
         try
         {
             var tasks = new Task<Result<SupplyData>>[tradersNeedingData.Count];
@@ -55,7 +54,13 @@ public static class TraderExtensions
                 tasks[i] = session.GetSupplyData(tradersNeedingData[i].Id);
             }
 
-            if (!Task.WaitAll(tasks, FetchTimeout))
+            var timeoutAt = DateTime.UtcNow + FetchTimeout;
+            while (tasks.Any(task => task != null && !task.IsCompleted) && DateTime.UtcNow < timeoutAt)
+            {
+                Thread.Sleep(10);
+            }
+
+            if (tasks.Any(task => task == null || !task.IsCompleted))
             {
                 ItemManager.Logger.LogWarning("Timed out waiting for trader supply data; some values may be 0 this sort.");
             }
@@ -71,7 +76,7 @@ public static class TraderExtensions
                 var result = task.Result;
                 if (result.Succeed && result.Value != null)
                 {
-                    SupplyDataField.SetValue(tradersNeedingData[i], result.Value);
+                    tradersNeedingData[i]._supplyData = result.Value;
                 }
             }
 

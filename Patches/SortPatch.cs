@@ -2,7 +2,7 @@ using System;
 using System.Reflection;
 using EFT.InventoryLogic;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using StashManagementHelper.Configuration;
 using StashManagementHelper.Helpers;
 
@@ -13,7 +13,7 @@ public class SortPatch : ModulePatch
     protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(ItemManipulator), nameof(ItemManipulator.Sort));
 
     [PatchPrefix]
-    private static void PatchPrefix(CompoundItem sortedItem, InventoryController controller, bool simulate)
+    private static void SortItem(CompoundItem sortedItem, InventoryController controller, bool simulate)
     {
         try
         {

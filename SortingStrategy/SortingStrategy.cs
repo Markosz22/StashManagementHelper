@@ -1,14 +1,15 @@
 using System;
-using System.Collections.Generic;
+using Il2CppSystem.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using EFT;
 using EFT.InventoryLogic;
 using EFT.Trading;
-using Newtonsoft.Json;
+using System.Text.Json;
 using StashManagementHelper.Configuration;
 using StashManagementHelper.Helpers;
+using Il2CppInterop.Runtime.Runtime;
 
 namespace StashManagementHelper.SortingStrategy;
 
@@ -20,35 +21,35 @@ public static class SortingStrategy
 
     private static List<string> SortOrder { get; set; } = ["ContainerSize", "CellSize", "ItemType", "Weight", "Value"];
 
-    private static List<ItemTypes.ItemType> ItemTypeOrder { get; set; } =
+    private static List<int> ItemTypeOrder { get; set; } =
     [
-        ItemTypes.ItemType.Ammo,
-        ItemTypes.ItemType.Grenades,
-        ItemTypes.ItemType.Magazines,
-        ItemTypes.ItemType.Weapons,
-        ItemTypes.ItemType.Headgear,
-        ItemTypes.ItemType.HeadgearArmor,
-        ItemTypes.ItemType.Facecovers,
-        ItemTypes.ItemType.Rigs,
-        ItemTypes.ItemType.NightAndThermalVision,
-        ItemTypes.ItemType.Eyewear,
-        ItemTypes.ItemType.Melee,
-        ItemTypes.ItemType.Meds,
-        ItemTypes.ItemType.Food,
-        ItemTypes.ItemType.Drink,
-        ItemTypes.ItemType.Mods,
-        ItemTypes.ItemType.RepairKits,
-        ItemTypes.ItemType.SpecialEquipment,
-        ItemTypes.ItemType.Barter,
-        ItemTypes.ItemType.Keys,
-        ItemTypes.ItemType.Money,
-        ItemTypes.ItemType.Armor,
-        ItemTypes.ItemType.Info,
-        ItemTypes.ItemType.Backpacks,
-        ItemTypes.ItemType.Headsets,
-        ItemTypes.ItemType.Containers,
-        ItemTypes.ItemType.BallisticPlates,
-        ItemTypes.ItemType.Armband
+        (int)ItemTypes.ItemType.Ammo,
+        (int)ItemTypes.ItemType.Grenades,
+        (int)ItemTypes.ItemType.Magazines,
+        (int)ItemTypes.ItemType.Weapons,
+        (int)ItemTypes.ItemType.Headgear,
+        (int)ItemTypes.ItemType.HeadgearArmor,
+        (int)ItemTypes.ItemType.Facecovers,
+        (int)ItemTypes.ItemType.Rigs,
+        (int)ItemTypes.ItemType.NightAndThermalVision,
+        (int)ItemTypes.ItemType.Eyewear,
+        (int)ItemTypes.ItemType.Melee,
+        (int)ItemTypes.ItemType.Meds,
+        (int)ItemTypes.ItemType.Food,
+        (int)ItemTypes.ItemType.Drink,
+        (int)ItemTypes.ItemType.Mods,
+        (int)ItemTypes.ItemType.RepairKits,
+        (int)ItemTypes.ItemType.SpecialEquipment,
+        (int)ItemTypes.ItemType.Barter,
+        (int)ItemTypes.ItemType.Keys,
+        (int)ItemTypes.ItemType.Money,
+        (int)ItemTypes.ItemType.Armor,
+        (int)ItemTypes.ItemType.Info,
+        (int)ItemTypes.ItemType.Backpacks,
+        (int)ItemTypes.ItemType.Headsets,
+        (int)ItemTypes.ItemType.Containers,
+        (int)ItemTypes.ItemType.BallisticPlates,
+        (int)ItemTypes.ItemType.Armband
     ];
 
     static SortingStrategy()
@@ -75,23 +76,23 @@ public static class SortingStrategy
         }
     }
 
-    public static List<Item> Sort(this IEnumerable<Item> items)
+    public static List<Item> SortItems(this List<Item> items)
         => Settings.SortingStrategy.Value == SortEnum.Custom
             ? items.SortByCustomOrder()
             : [.. items];
 
-    private static List<Item> SortByCustomOrder(this IEnumerable<Item> items)
+    private static List<Item> SortByCustomOrder(this List<Item> items)
     {
         LoadSortOrder();
 
-        var source = items as IList<Item> ?? items.ToList();
+        var source = items;
         if (source.Count <= 1)
         {
             return [.. source];
         }
 
-        var criteria = new List<(string Type, bool Descending)>();
-        foreach (var type in SortOrder)
+        var criteria = new List<Il2CppSystem.ValueTuple<string, bool>>();
+         foreach (var type in SortOrder)
         {
             var option = Settings.GetSortOption(type);
             if (!option.HasFlag(SortOptions.Enabled))
@@ -99,7 +100,7 @@ public static class SortingStrategy
                 continue;
             }
 
-            criteria.Add((type, option.HasFlag(SortOptions.Descending)));
+            criteria.Add(new Il2CppSystem.ValueTuple<string, bool>(type, option.HasFlag(SortOptions.Descending)));
         }
 
         if (criteria.Count == 0)
@@ -107,8 +108,8 @@ public static class SortingStrategy
             return [.. source];
         }
 
-        var needValue = criteria.Exists(c => c.Type == "Value");
-        List<(Trader Trader, SupplyData Supply)> traders = null;
+        var needValue = criteria.Exists(c => c.Item1 == "Value");
+        List<Il2CppSystem.ValueTuple<Trader, SupplyData>> traders = null;
         if (needValue)
         {
             TraderExtensions.EnsureSupplyDataUpdated();
@@ -122,17 +123,18 @@ public static class SortingStrategy
             keyed[i] = (item, CreateSortKey(item, traders));
         }
 
-        IEnumerable<(Item Item, SortKey Key)> ordered = keyed;
+        System.Collections.Generic.IEnumerable<(Item Item, SortKey Key)> ordered = keyed;
         for (var i = 0; i < criteria.Count; i++)
         {
-            var (type, descending) = criteria[i];
+            var type = criteria[i].Item1;
+            var descending = criteria[i].Item2;
             ordered = ApplyCriterion(ordered, type, descending, isPrimary: i == 0);
         }
 
         return [.. ordered.Select(x => x.Item)];
     }
 
-    private static SortKey CreateSortKey(Item item, List<(Trader Trader, SupplyData Supply)> traders)
+    private static SortKey CreateSortKey(Item item, List<Il2CppSystem.ValueTuple<Trader, SupplyData>> traders)
     {
         var size = item.CalculateCellSize();
         return new SortKey(
@@ -144,7 +146,7 @@ public static class SortingStrategy
     }
 
     private static IOrderedEnumerable<T> Apply<T, TKey>(
-        IEnumerable<T> source,
+        System.Collections.Generic.IEnumerable<T> source,
         Func<T, TKey> selector,
         bool descending,
         bool isPrimary)
@@ -160,7 +162,7 @@ public static class SortingStrategy
     }
 
     private static IOrderedEnumerable<(Item Item, SortKey Key)> ApplyCriterion(
-        IEnumerable<(Item Item, SortKey Key)> source,
+        System.Collections.Generic.IEnumerable<(Item Item, SortKey Key)> source,
         string sortType,
         bool descending,
         bool isPrimary)
@@ -185,7 +187,7 @@ public static class SortingStrategy
                 continue;
             }
 
-            var index = ItemTypeOrder.IndexOf(type);
+            var index = ItemTypeOrder.IndexOf((int)type);
             if (index < 0)
             {
                 ItemManager.Logger.LogDebug($"Item type {type} is not in the sort order list: {item.GetType().Name}");
@@ -210,12 +212,12 @@ public static class SortingStrategy
         return attr.Base.Invoke();
     }
 
-    private static List<(Trader Trader, SupplyData Supply)> SnapshotTraders()
+    private static List<Il2CppSystem.ValueTuple<Trader, SupplyData>> SnapshotTraders()
     {
-        var snapshot = new List<(Trader Trader, SupplyData Supply)>();
+        var snapshot = new List<Il2CppSystem.ValueTuple<Trader, SupplyData>>();
         foreach (var trader in TraderExtensions.Traders)
         {
-            snapshot.Add((trader, trader.GetSupplyData()));
+            snapshot.Add(new Il2CppSystem.ValueTuple<Trader, SupplyData>(trader, trader.GetSupplyData()));
         }
 
         return snapshot;
@@ -224,12 +226,14 @@ public static class SortingStrategy
     /// <summary>
     /// Highest sell-to-trader value in roubles.
     /// </summary>
-    private static double GetItemValue(Item item, List<(Trader Trader, SupplyData Supply)> traders)
+    private static double GetItemValue(Item item, List<Il2CppSystem.ValueTuple<Trader, SupplyData>> traders)
     {
         var best = 0d;
 
-        foreach (var (trader, supply) in traders)
+        foreach (var traderData in traders)
         {
+            var trader = traderData.Item1;
+            var supply = traderData.Item2;
             var price = trader.GetUserItemPrice(item);
             if (!price.HasValue)
                 continue;
@@ -252,7 +256,7 @@ public static class SortingStrategy
             return;
         }
 
-        var mapItemTypes = ItemTypes.Matchers.Select(m => m.Type).ToList();
+        var mapItemTypes = ItemTypes.Matchers.Select(m => (int)m.Type).ToList();
         var missingTypes = mapItemTypes.Except(ItemTypeOrder).ToList();
         var extraTypes = ItemTypeOrder.Except(mapItemTypes).ToList();
 
@@ -262,19 +266,19 @@ public static class SortingStrategy
 
             foreach (var missingType in missingTypes)
             {
-                var enumValue = (int)missingType;
+                var enumValue = missingType;
 
                 bool inserted = false;
                 for (int i = 0; i < ItemTypeOrder.Count - 1; i++)
                 {
-                    int currentEnumValue = (int)ItemTypeOrder[i];
-                    int nextEnumValue = (int)ItemTypeOrder[i + 1];
+                    int currentEnumValue = ItemTypeOrder[i];
+                    int nextEnumValue = ItemTypeOrder[i + 1];
 
                     if (enumValue > currentEnumValue && enumValue < nextEnumValue)
                     {
                         ItemTypeOrder.Insert(i + 1, missingType);
                         inserted = true;
-                        ItemManager.Logger.LogInfo($"Inserted {missingType} after {ItemTypeOrder[i]}");
+                        ItemManager.Logger.LogInfo($"Inserted {(ItemTypes.ItemType)missingType} after {(ItemTypes.ItemType)ItemTypeOrder[i]}");
                         break;
                     }
                 }
@@ -282,7 +286,7 @@ public static class SortingStrategy
                 if (!inserted)
                 {
                     ItemTypeOrder.Add(missingType);
-                    ItemManager.Logger.LogInfo($"Added {missingType} to the end of order list");
+                    ItemManager.Logger.LogInfo($"Added {(ItemTypes.ItemType)missingType} to the end of order list");
                 }
             }
         }
@@ -303,12 +307,12 @@ public static class SortingStrategy
             {
                 SyncItemTypeOrder();
 
-                var defaultConfig = new Dictionary<string, List<string>>
+                var defaultConfig = new
                 {
-                    { "sortOrder", SortOrder },
-                    { "itemTypeOrder", ItemTypeOrder.Select(itemType => itemType.ToString()).ToList() }
+                    sortOrder = SortOrder.ToArray(),
+                    itemTypeOrder = ItemTypeOrder.Select(itemType => ((ItemTypes.ItemType)itemType).ToString()).ToArray()
                 };
-                var defaultJson = JsonConvert.SerializeObject(defaultConfig, Formatting.Indented);
+                var defaultJson = JsonSerializer.Serialize(defaultConfig, new JsonSerializerOptions { WriteIndented = true });
                 File.WriteAllText(configPath, defaultJson);
                 lastConfigFileWriteTime = File.GetLastWriteTimeUtc(configPath);
             }
@@ -319,7 +323,7 @@ public static class SortingStrategy
                 {
                     ItemManager.Logger.LogInfo($"Config file '{configPath}' has changed. Reloading.");
                     var json = File.ReadAllText(configPath);
-                    var config = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(json);
+                    var config = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(json);
 
                     if (config.TryGetValue("sortOrder", out var loadedSortOrder))
                     {
@@ -332,14 +336,14 @@ public static class SortingStrategy
 
                     if (config.TryGetValue("itemTypeOrder", out var loadedItemTypeOrderStrings))
                     {
-                        var newItemTypeOrder = new List<ItemTypes.ItemType>();
+                        var newItemTypeOrder = new List<int>();
                         if (loadedItemTypeOrderStrings != null)
                         {
                             foreach (var typeStr in loadedItemTypeOrderStrings)
                             {
                                 if (Enum.TryParse<ItemTypes.ItemType>(typeStr, out var itemType))
                                 {
-                                    newItemTypeOrder.Add(itemType);
+                                    newItemTypeOrder.Add((int)itemType);
                                 }
                                 else
                                 {

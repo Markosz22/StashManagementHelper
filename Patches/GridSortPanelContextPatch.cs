@@ -3,7 +3,8 @@ using System.Linq;
 using System.Reflection;
 using EFT.UI.DragAndDrop;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
+using SPTushonka.GameClasses;
 using StashManagementHelper.Configuration;
 using StashManagementHelper.SortingStrategy;
 using UnityEngine;
@@ -12,7 +13,7 @@ using UnityEngine.UI;
 
 namespace StashManagementHelper.Patches
 {
-    public class GridSortPanelContextPatch : ModulePatch
+    public partial class GridSortPanelContextPatch : ModulePatch
     {
         private const string SortButtonName = "Sort";
         private const string IconNameSubstring = "icon";
@@ -148,7 +149,11 @@ namespace StashManagementHelper.Patches
             var canvasRt = _menuCanvasObj.GetComponent<RectTransform>();
 
             // Create full-screen blocker to catch outside clicks
-            _menuBlocker = new GameObject(MenuBlockerName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            _menuBlocker = new GameObject(MenuBlockerName);
+            _menuBlocker.AddComponent<RectTransform>();
+            _menuBlocker.AddComponent<CanvasRenderer>();
+            _menuBlocker.AddComponent<Image>();
+            _menuBlocker.AddComponent<Button>();
             _menuBlocker.transform.SetParent(canvas.transform, false);
             _menuBlocker.layer = 5; // UI Layer
             var blockerRt = _menuBlocker.GetComponent<RectTransform>();
@@ -162,7 +167,10 @@ namespace StashManagementHelper.Patches
             var blockerBtn = _menuBlocker.GetComponent<Button>();
             blockerBtn.onClick.AddListener(() => DestroyCustomMenu());
 
-            _customMenu = new GameObject(CustomSortMenuName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            _customMenu = new GameObject(CustomSortMenuName);
+            _customMenu.AddComponent<RectTransform>();
+            _customMenu.AddComponent<CanvasRenderer>();
+            _customMenu.AddComponent<Image>();
             _customMenu.transform.SetParent(canvas.transform, false);
             _customMenu.transform.SetAsLastSibling(); // Render menu above blocker
             _customMenu.layer = 5; // UI Layer
@@ -317,7 +325,11 @@ namespace StashManagementHelper.Patches
         /// <param name="parent">The parent transform for the icon.</param>
         private static void CreateIconObject(Sprite sprite, Color color, Transform parent)
         {
-            var iconObj = new GameObject(IconGameObjectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            var iconObj = new GameObject(IconGameObjectName);
+            iconObj.AddComponent<RectTransform>();
+            iconObj.AddComponent<CanvasRenderer>();
+            iconObj.AddComponent<CanvasRenderer>();
+
             iconObj.transform.SetParent(parent, false);
 
             var iconImage = iconObj.GetComponent<Image>();
@@ -344,7 +356,11 @@ namespace StashManagementHelper.Patches
         /// <param name="caption">The text to display.</param>
         private static void AddTextToButton(GameObject btnObj, string caption)
         {
-            var txtObj = new GameObject(LabelGameObjectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            var txtObj = new GameObject(LabelGameObjectName);
+            txtObj.AddComponent<RectTransform>();
+            txtObj.AddComponent<CanvasRenderer>();
+            txtObj.AddComponent<Text>();
+
             txtObj.transform.SetParent(btnObj.transform, false);
 
             var txtComp = txtObj.GetComponent<Text>();
@@ -400,6 +416,7 @@ namespace StashManagementHelper.Patches
             }
         }
 
-        private class SMHSortButtonMarker : MonoBehaviour { }
+        [GameClass]
+        private partial class SMHSortButtonMarker : MonoBehaviour { }
     }
 }
