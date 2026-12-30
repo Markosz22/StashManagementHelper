@@ -26,6 +26,7 @@ public static class Settings
     public static ConfigEntry<int> SkipRows { get; set; }
 
     public static ConfigEntry<SortOptions> ContainerSize { get; set; }
+    public static ConfigEntry<bool> CountSingleUseCapacity { get; set; }
     public static ConfigEntry<SortOptions> CellSize { get; set; }
     public static ConfigEntry<SortOptions> ItemType { get; set; }
     public static ConfigEntry<SortOptions> Weight { get; set; }
@@ -102,7 +103,11 @@ public static class Settings
 
         // Sorting strategy
         ContainerSize = config.Bind(SortingStrategySection, "Sort by container size", SortOptions.Enabled | SortOptions.Descending,
-            new ConfigDescription("Sort by container size", null, new ConfigurationManagerAttributes { Order = 50 }));
+            new ConfigDescription("Sort by container size", null, new ConfigurationManagerAttributes { Order = 51 }));
+
+        CountSingleUseCapacity = config.Bind(SortingStrategySection, "Count storage space in single-use containers", false,
+            new ConfigDescription("When sorting by container size, include the capacity EFT reports for gifts and sealed crates. " +
+                "This does not change their physical size.", null, new ConfigurationManagerAttributes { Order = 50 }));
 
         CellSize = config.Bind(SortingStrategySection, "Sort by item size", SortOptions.Enabled | SortOptions.Descending,
             new ConfigDescription("Sort by item size", null, new ConfigurationManagerAttributes { Order = 49 }));

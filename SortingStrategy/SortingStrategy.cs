@@ -6,7 +6,6 @@ using System.Reflection;
 using EFT;
 using EFT.InventoryLogic;
 using EFT.Trading;
-using System.Text.Json;
 using ItemList = Il2CppSystem.Collections.Generic.List<EFT.InventoryLogic.Item>;
 using StashManagementHelper.Configuration;
 using StashManagementHelper.Helpers;
@@ -15,66 +14,8 @@ namespace StashManagementHelper.SortingStrategy;
 
 public static class SortingStrategy
 {
-    private static bool inSynch = false;
-    private static DateTime lastConfigFileWriteTime = DateTime.MinValue;
-    private static readonly string configPath;
-
-    private static List<string> SortOrder { get; set; } = ["ContainerSize", "CellSize", "ItemType", "Weight", "Value"];
-
-    private static List<ItemTypes.ItemType> ItemTypeOrder { get; set; } =
-    [
-        ItemTypes.ItemType.Ammo,
-        ItemTypes.ItemType.Grenades,
-        ItemTypes.ItemType.Magazines,
-        ItemTypes.ItemType.Weapons,
-        ItemTypes.ItemType.Headgear,
-        ItemTypes.ItemType.HeadgearArmor,
-        ItemTypes.ItemType.Facecovers,
-        ItemTypes.ItemType.Rigs,
-        ItemTypes.ItemType.NightAndThermalVision,
-        ItemTypes.ItemType.Eyewear,
-        ItemTypes.ItemType.Melee,
-        ItemTypes.ItemType.Meds,
-        ItemTypes.ItemType.Food,
-        ItemTypes.ItemType.Drink,
-        ItemTypes.ItemType.Mods,
-        ItemTypes.ItemType.RepairKits,
-        ItemTypes.ItemType.SpecialEquipment,
-        ItemTypes.ItemType.Barter,
-        ItemTypes.ItemType.Keys,
-        ItemTypes.ItemType.Money,
-        ItemTypes.ItemType.Armor,
-        ItemTypes.ItemType.Info,
-        ItemTypes.ItemType.Backpacks,
-        ItemTypes.ItemType.Headsets,
-        ItemTypes.ItemType.Containers,
-        ItemTypes.ItemType.BallisticPlates,
-        ItemTypes.ItemType.Armband
-    ];
-
-    static SortingStrategy()
-    {
-        var dllPath = Assembly.GetExecutingAssembly().Location;
-        configPath = Path.Combine(Path.GetDirectoryName(dllPath) ?? string.Empty, "customSortConfig.json");
-    }
-
-    private readonly struct SortKey
-    {
-        public readonly float ContainerSize;
-        public readonly int ItemType;
-        public readonly int CellSize;
-        public readonly float Weight;
-        public readonly double Value;
-
-        public SortKey(float containerSize, int itemType, int cellSize, float weight, double value)
-        {
-            ContainerSize = containerSize;
-            ItemType = itemType;
-            CellSize = cellSize;
-            Weight = weight;
-            Value = value;
-        }
-    }
+    private static readonly SortConfiguration Config = new(
+        Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? string.Empty, "customSortConfig.json"));
 
     public static ItemList SortItems(this ItemList items)
         => Settings.SortingStrategy.Value == SortEnum.Custom
@@ -83,7 +24,7 @@ public static class SortingStrategy
 
     private static ItemList SortByCustomOrder(this ItemList source)
     {
-        LoadSortOrder();
+        Config.Load(ItemManager.Logger.LogInfo, ItemManager.Logger.LogWarning);
 
         if (source.Count <= 1)
         {
@@ -91,7 +32,7 @@ public static class SortingStrategy
         }
 
         var criteria = new List<(string Type, bool Descending)>();
-        foreach (var type in SortOrder)
+        foreach (var type in Config.Criteria)
         {
             var option = Settings.GetSortOption(type);
             if (!option.HasFlag(SortOptions.Enabled))
@@ -122,14 +63,7 @@ public static class SortingStrategy
             keyed[i] = (item, CreateSortKey(item, traders));
         }
 
-        IEnumerable<(Item Item, SortKey Key)> ordered = keyed;
-        for (var i = 0; i < criteria.Count; i++)
-        {
-            var (type, descending) = criteria[i];
-            ordered = ApplyCriterion(ordered, type, descending, isPrimary: i == 0);
-        }
-
-        return [.. ordered.Select(x => x.Item)];
+        return [.. SortKey.Order(keyed, criteria)];
     }
 
     private static SortKey CreateSortKey(Item item, List<(Trader Trader, SupplyData Supply)> traders)
@@ -143,39 +77,6 @@ public static class SortingStrategy
             traders != null ? GetItemValue(item, traders) : 0d);
     }
 
-    private static IOrderedEnumerable<T> Apply<T, TKey>(
-        IEnumerable<T> source,
-        Func<T, TKey> selector,
-        bool descending,
-        bool isPrimary)
-        where TKey : IComparable<TKey>
-    {
-        if (isPrimary)
-        {
-            return descending ? source.OrderByDescending(selector) : source.OrderBy(selector);
-        }
-
-        var ordered = (IOrderedEnumerable<T>)source;
-        return descending ? ordered.ThenByDescending(selector) : ordered.ThenBy(selector);
-    }
-
-    private static IOrderedEnumerable<(Item Item, SortKey Key)> ApplyCriterion(
-        IEnumerable<(Item Item, SortKey Key)> source,
-        string sortType,
-        bool descending,
-        bool isPrimary)
-    {
-        return sortType switch
-        {
-            "ContainerSize" => Apply(source, x => x.Key.ContainerSize, descending, isPrimary),
-            "ItemType" => Apply(source, x => x.Key.ItemType, descending, isPrimary),
-            "CellSize" => Apply(source, x => x.Key.CellSize, descending, isPrimary),
-            "Weight" => Apply(source, x => x.Key.Weight, descending, isPrimary),
-            "Value" => Apply(source, x => x.Key.Value, descending, isPrimary),
-            _ => Apply(source, _ => 0, descending, isPrimary),
-        };
-    }
-
     private static int GetItemType(Item item)
     {
         foreach (var (type, matches) in ItemTypes.Matchers)
@@ -185,29 +86,24 @@ public static class SortingStrategy
                 continue;
             }
 
-            var index = ItemTypeOrder.IndexOf(type);
+            var index = Config.Types.IndexOf(type);
             if (index < 0)
             {
                 ItemManager.Logger.LogDebug($"Item type {type} is not in the sort order list: {item.GetType().Name}");
-                return ItemTypeOrder.Count + 100;
+                return -1;
             }
 
             return index;
         }
 
         ItemManager.Logger.LogDebug($"Unknown item type: {item.GetType().Name}");
-        return ItemTypeOrder.Count + 100;
+        return -1;
     }
 
     private static float GetContainerSize(Item item)
     {
         var attr = item.Attributes.FirstOrDefault(y => y.Id.Equals(EItemAttributeId.ContainerSize));
-        if (attr?.Base == null)
-        {
-            return -1f;
-        }
-
-        return attr.Base.Invoke();
+        return SortKey.Capacity(attr?.Base?.Invoke(), item is SingleUseContainer, Settings.CountSingleUseCapacity.Value);
     }
 
     private static List<(Trader Trader, SupplyData Supply)> SnapshotTraders()
@@ -243,137 +139,5 @@ public static class SortingStrategy
                 best = val;
         }
         return best;
-    }
-
-    private static void SyncItemTypeOrder()
-    {
-        if (inSynch)
-        {
-            return;
-        }
-
-        var mapItemTypes = ItemTypes.Matchers.Select(m => m.Type).ToList();
-        var missingTypes = mapItemTypes.Except(ItemTypeOrder).ToList();
-        var extraTypes = ItemTypeOrder.Except(mapItemTypes).ToList();
-
-        if (missingTypes.Any())
-        {
-            ItemManager.Logger.LogInfo($"Found {missingTypes.Count} item types in map but not in order: {string.Join(", ", missingTypes)}");
-
-            foreach (var missingType in missingTypes)
-            {
-                var enumValue = (int)missingType;
-
-                bool inserted = false;
-                for (int i = 0; i < ItemTypeOrder.Count - 1; i++)
-                {
-                    int currentEnumValue = (int)ItemTypeOrder[i];
-                    int nextEnumValue = (int)ItemTypeOrder[i + 1];
-
-                    if (enumValue > currentEnumValue && enumValue < nextEnumValue)
-                    {
-                        ItemTypeOrder.Insert(i + 1, missingType);
-                        inserted = true;
-                        ItemManager.Logger.LogInfo($"Inserted {missingType} after {ItemTypeOrder[i]}");
-                        break;
-                    }
-                }
-
-                if (!inserted)
-                {
-                    ItemTypeOrder.Add(missingType);
-                    ItemManager.Logger.LogInfo($"Added {missingType} to the end of order list");
-                }
-            }
-        }
-
-        if (extraTypes.Any())
-        {
-            ItemManager.Logger.LogInfo($"Found {extraTypes.Count} item types in order but not in map: {string.Join(", ", extraTypes)}");
-        }
-
-        inSynch = true;
-    }
-
-    private static void LoadSortOrder()
-    {
-        try
-        {
-            if (!File.Exists(configPath))
-            {
-                SyncItemTypeOrder();
-
-                var defaultConfig = new Dictionary<string, List<string>>
-                {
-                    { "sortOrder", SortOrder },
-                    { "itemTypeOrder", ItemTypeOrder.Select(itemType => itemType.ToString()).ToList() }
-                };
-                var defaultJson = JsonSerializer.Serialize(defaultConfig, new JsonSerializerOptions { WriteIndented = true });
-                File.WriteAllText(configPath, defaultJson);
-                lastConfigFileWriteTime = File.GetLastWriteTimeUtc(configPath);
-            }
-            else
-            {
-                var currentWriteTime = File.GetLastWriteTimeUtc(configPath);
-                if (currentWriteTime > lastConfigFileWriteTime)
-                {
-                    ItemManager.Logger.LogInfo($"Config file '{configPath}' has changed. Reloading.");
-                    var json = File.ReadAllText(configPath);
-                    var config = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(json);
-
-                    if (config.TryGetValue("sortOrder", out var loadedSortOrder))
-                    {
-                        SortOrder = loadedSortOrder ?? SortOrder;
-                    }
-                    else
-                    {
-                        ItemManager.Logger.LogWarning("Config file missing 'sortOrder' key. Using default.");
-                    }
-
-                    if (config.TryGetValue("itemTypeOrder", out var loadedItemTypeOrderStrings))
-                    {
-                        var newItemTypeOrder = new List<ItemTypes.ItemType>();
-                        if (loadedItemTypeOrderStrings != null)
-                        {
-                            foreach (var typeStr in loadedItemTypeOrderStrings)
-                            {
-                                if (Enum.TryParse<ItemTypes.ItemType>(typeStr, out var itemType))
-                                {
-                                    newItemTypeOrder.Add(itemType);
-                                }
-                                else
-                                {
-                                    ItemManager.Logger.LogWarning($"Skipping invalid item type in config: {typeStr}");
-                                }
-                            }
-                            ItemTypeOrder = newItemTypeOrder;
-                        }
-                        else
-                        {
-                            ItemManager.Logger.LogWarning("Config file contains null 'itemTypeOrder'. Using previous or default.");
-                        }
-                    }
-                    else
-                    {
-                        ItemManager.Logger.LogWarning("Config file missing 'itemTypeOrder' key. Using previous or default.");
-                    }
-
-                    inSynch = false;
-                    SyncItemTypeOrder();
-
-                    lastConfigFileWriteTime = currentWriteTime;
-                }
-                else
-                {
-                    SyncItemTypeOrder();
-                }
-            }
-        }
-        catch (Exception e)
-        {
-            ItemManager.Logger.LogError($"Error loading sort configuration: {e.Message}");
-            inSynch = false;
-            SyncItemTypeOrder();
-        }
     }
 }

@@ -29,10 +29,14 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Validate item coverage and sorting
+        run: |
+          dotnet restore "$PROJECT" --configfile NuGet.Config
+          dotnet run --project tools/ItemChecks -c Release
+
       - name: Build and verify installation ZIP
         shell: bash
         run: |
-          dotnet restore "$PROJECT" --configfile NuGet.Config
           version=$(dotnet msbuild "$PROJECT" -getProperty:Version)
           if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Expected a numeric major.minor.patch project version"
