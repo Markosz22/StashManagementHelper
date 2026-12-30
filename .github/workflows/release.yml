@@ -1,0 +1,73 @@
+name: Release plugin
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a GitHub release (uncheck to build and test the ZIP only)
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency: release-plugin
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PROJECT: StashManagementHelper.csproj
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build and verify installation ZIP
+        shell: bash
+        run: |
+          dotnet restore "$PROJECT" --configfile NuGet.Config
+          version=$(dotnet msbuild "$PROJECT" -getProperty:Version)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a numeric major.minor.patch project version"
+            exit 1
+          fi
+          dotnet build "$PROJECT" -c Release --no-restore -o "$RUNNER_TEMP/build"
+          dll=StashManagementHelper.dll
+          entry="BepInEx/plugins/StashManagementHelper/$dll"
+          archive="StashManagementHelper.$version.zip"
+          cd "$RUNNER_TEMP"
+          install -D -m 644 "build/$dll" "$entry"
+          zip "$archive" "$entry"
+          test "$(unzip -Z1 "$archive")" = "$entry"
+          unzip -p "$archive" "$entry" | cmp - "build/$dll"
+          echo "TAG=v$version" >> "$GITHUB_ENV"
+          echo "ZIP=$RUNNER_TEMP/$archive" >> "$GITHUB_ENV"
+
+      - name: Save installable ZIP
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ env.ZIP }}
+          archive: false
+          if-no-files-found: error
+
+      - name: Publish release from the exact commit built
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          git ls-remote --tags --refs "https://github.com/$GITHUB_REPOSITORY.git" "refs/tags/$TAG" > "$RUNNER_TEMP/tag"
+          if [[ -s "$RUNNER_TEMP/tag" ]]; then
+            echo "::error::Tag $TAG already exists. Bump the project version on master first."
+            exit 1
+          fi
+          gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" \
+            --title "StashManagementHelper $TAG" --generate-notes \
+            --notes "Download StashManagementHelper.${TAG#v}.zip and extract the BepInEx folder into your SPT game folder next to EscapeFromTarkov.exe."
