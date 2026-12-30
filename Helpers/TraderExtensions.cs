@@ -1,88 +1,75 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using System.Threading.Tasks;
 using Comfort.Common;
 using EFT;
 using EFT.Trading;
-using SPT.Reflection.Utils;
+using Il2CppSystem.Threading.Tasks;
+using SPTushonka.Reflection.Utils;
 
 namespace StashManagementHelper.Helpers;
 
 public static class TraderExtensions
 {
-    private static readonly FieldInfo SupplyDataField = typeof(Trader).GetField("_supplyData", BindingFlags.NonPublic | BindingFlags.Instance);
+    private static readonly Dictionary<string, Task<Result<SupplyData>>> Pending = new();
     private static IEftSession _session;
-    private static DateTime _lastUpdate = DateTime.MinValue;
-
-    private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(1);
-    private static readonly TimeSpan FetchTimeout = TimeSpan.FromSeconds(3);
-
-    private static IEftSession Session => _session ??= ClientAppUtils.GetMainApp().GetClientBackEndSession();
+    private static DateTime _nextRequest;
 
     public static IEnumerable<Trader> Traders =>
-        Session?.Traders?.Where(t => !t.Settings.AvailableInRaid) ?? [];
+        _session?.Traders?.Where(t => !t.Settings.AvailableInRaid) ?? [];
 
-    public static SupplyData GetSupplyData(this Trader trader)
+    public static SupplyData GetSupplyData(this Trader trader) => trader._supplyData;
+
+    // Start requests when the panel opens. Collect completed results on the game
+    // thread before sorting, without waiting for network or Unity continuations.
+    public static void RefreshSupplyData()
     {
-        return SupplyDataField?.GetValue(trader) as SupplyData;
-    }
-
-    /// <summary>
-    /// Fetches missing trader supply data on the calling thread so the current value-sort can use it.
-    /// </summary>
-    public static void EnsureSupplyDataUpdated()
-    {
-        if (SupplyDataField == null) return;
-        if (DateTime.UtcNow - _lastUpdate < CacheDuration) return;
-
-        var tradersNeedingData = Traders.Where(t => t.GetSupplyData() == null).ToList();
-        if (tradersNeedingData.Count == 0)
-        {
-            _lastUpdate = DateTime.UtcNow;
-            return;
-        }
-
-        var session = Session;
-        if (session == null) return;
-
         try
         {
-            var tasks = new Task<Result<SupplyData>>[tradersNeedingData.Count];
-            for (var i = 0; i < tradersNeedingData.Count; i++)
+            var session = ClientAppUtils.GetMainApp()?.GetClientBackEndSession();
+            if (_session?.Pointer != session?.Pointer)
             {
-                tasks[i] = session.GetSupplyData(tradersNeedingData[i].Id);
+                Pending.Clear();
+                _session = session;
+                _nextRequest = DateTime.MinValue;
             }
 
-            if (!Task.WaitAll(tasks, FetchTimeout))
-            {
-                ItemManager.Logger.LogWarning("Timed out waiting for trader supply data; some values may be 0 this sort.");
-            }
+            if (session == null) return;
 
-            for (var i = 0; i < tradersNeedingData.Count; i++)
+            var now = DateTime.UtcNow;
+            var canRequest = now >= _nextRequest;
+            foreach (var trader in Traders)
             {
-                var task = tasks[i];
-                if (!task.IsCompleted || task.IsFaulted || task.IsCanceled)
+                var id = trader.Id;
+                if (trader.GetSupplyData() != null)
                 {
+                    Pending.Remove(id);
                     continue;
                 }
+
+                if (!Pending.TryGetValue(id, out var task))
+                {
+                    if (!canRequest) continue;
+                    _nextRequest = now.AddSeconds(10);
+                    task = session.GetSupplyData(id);
+                    if (task == null) continue;
+                    Pending.Add(id, task);
+                }
+
+                if (!task.IsCompleted) continue;
+                Pending.Remove(id);
+                if (task.IsFaulted || task.IsCanceled) continue;
 
                 var result = task.Result;
                 if (result.Succeed && result.Value != null)
                 {
-                    SupplyDataField.SetValue(tradersNeedingData[i], result.Value);
+                    trader._supplyData = result.Value;
                 }
-            }
-
-            if (tradersNeedingData.All(t => t.GetSupplyData() != null))
-            {
-                _lastUpdate = DateTime.UtcNow;
             }
         }
         catch (Exception ex)
         {
-            ItemManager.Logger.LogError($"Failed to update trader supply data: {ex.Message}");
+            ItemManager.Logger.LogError($"Failed to update trader supply data: {ex}");
         }
     }
 }

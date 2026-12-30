@@ -1,9 +1,9 @@
-using System.Collections.Generic;
+using Il2CppSystem.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using EFT.InventoryLogic;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using StashManagementHelper.Configuration;
 using StashManagementHelper.Helpers;
 using StashManagementHelper.SortingStrategy;
@@ -12,10 +12,13 @@ namespace StashManagementHelper.Patches;
 
 public class ItemListSortPatch : ModulePatch
 {
-    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(ItemSorter), "Sort", [typeof(IEnumerable<Item>)]);
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(ItemSorter), nameof(ItemSorter.Sort), [typeof(IEnumerable<Item>)]);
+    }
 
     [PatchPostfix]
-    private static void PatchPostfix(ref IEnumerable<Item> __result)
+    private static void PatchPostfix(ref List<Item> __result)
     {
         var shouldSort = Settings.Sorting;
 
@@ -28,7 +31,7 @@ public class ItemListSortPatch : ModulePatch
 
         if (shouldSort)
         {
-            __result = __result.Sort();
+            __result = __result.SortItems();
         }
     }
 }

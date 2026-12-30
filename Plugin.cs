@@ -1,4 +1,5 @@
-﻿using BepInEx;
+using BepInEx;
+using BepInEx.Unity.IL2CPP;
 using StashManagementHelper.Configuration;
 using StashManagementHelper.Helpers;
 using StashManagementHelper.Patches;
@@ -7,14 +8,14 @@ namespace StashManagementHelper;
 
 [BepInPlugin(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
 [BepInDependency("com.ozen.foldables", BepInDependency.DependencyFlags.SoftDependency)]
-public class Plugin : BaseUnityPlugin
+public class Plugin : BasePlugin
 {
-    private void Awake()
+    public override void Load()
     {
-        ItemManager.Logger = Logger;
+        ItemManager.Logger = Log;
 
         // Initialize Foldables mod compatibility detection
-        FoldablesCompatibility.Initialize(Logger);
+        FoldablesCompatibility.Initialize(Log);
 
         Settings.BindSettings(Config);
 
@@ -23,6 +24,6 @@ public class Plugin : BaseUnityPlugin
         new SortPatch().Enable();
         new GridSortPanelContextPatch().Enable();
 
-        Logger.LogInfo($"Plugin {PluginInfo.PLUGIN_GUID} is loaded!");
+        Log.LogInfo($"Plugin {PluginInfo.PLUGIN_GUID} is loaded!");
     }
 }

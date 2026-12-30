@@ -6,7 +6,8 @@ using System.Reflection;
 using EFT;
 using EFT.InventoryLogic;
 using EFT.Trading;
-using Newtonsoft.Json;
+using System.Text.Json;
+using ItemList = Il2CppSystem.Collections.Generic.List<EFT.InventoryLogic.Item>;
 using StashManagementHelper.Configuration;
 using StashManagementHelper.Helpers;
 
@@ -75,19 +76,18 @@ public static class SortingStrategy
         }
     }
 
-    public static List<Item> Sort(this IEnumerable<Item> items)
+    public static ItemList SortItems(this ItemList items)
         => Settings.SortingStrategy.Value == SortEnum.Custom
             ? items.SortByCustomOrder()
-            : [.. items];
+            : items;
 
-    private static List<Item> SortByCustomOrder(this IEnumerable<Item> items)
+    private static ItemList SortByCustomOrder(this ItemList source)
     {
         LoadSortOrder();
 
-        var source = items as IList<Item> ?? items.ToList();
         if (source.Count <= 1)
         {
-            return [.. source];
+            return source;
         }
 
         var criteria = new List<(string Type, bool Descending)>();
@@ -104,14 +104,14 @@ public static class SortingStrategy
 
         if (criteria.Count == 0)
         {
-            return [.. source];
+            return source;
         }
 
         var needValue = criteria.Exists(c => c.Type == "Value");
         List<(Trader Trader, SupplyData Supply)> traders = null;
         if (needValue)
         {
-            TraderExtensions.EnsureSupplyDataUpdated();
+            TraderExtensions.RefreshSupplyData();
             traders = SnapshotTraders();
         }
 
@@ -308,7 +308,7 @@ public static class SortingStrategy
                     { "sortOrder", SortOrder },
                     { "itemTypeOrder", ItemTypeOrder.Select(itemType => itemType.ToString()).ToList() }
                 };
-                var defaultJson = JsonConvert.SerializeObject(defaultConfig, Formatting.Indented);
+                var defaultJson = JsonSerializer.Serialize(defaultConfig, new JsonSerializerOptions { WriteIndented = true });
                 File.WriteAllText(configPath, defaultJson);
                 lastConfigFileWriteTime = File.GetLastWriteTimeUtc(configPath);
             }
@@ -319,7 +319,7 @@ public static class SortingStrategy
                 {
                     ItemManager.Logger.LogInfo($"Config file '{configPath}' has changed. Reloading.");
                     var json = File.ReadAllText(configPath);
-                    var config = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(json);
+                    var config = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(json);
 
                     if (config.TryGetValue("sortOrder", out var loadedSortOrder))
                     {
