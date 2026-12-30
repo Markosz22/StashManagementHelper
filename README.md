@@ -1,90 +1,174 @@
-# StashManagementHelper
+# Stash Management Helper
 
-A Single Player Tushonka (SPT) plugin that enhances stash management with configurable sorting capabilities.
+[![Latest release](https://img.shields.io/github/v/release/Markosz22/StashManagementHelper)](https://github.com/Markosz22/StashManagementHelper/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Markosz22/StashManagementHelper/total)](https://github.com/Markosz22/StashManagementHelper/releases)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+Group ammo, weapons and meds, put your most valuable loot first, or leave empty rows for your next raid. Stash Management Helper can fold weapons, merge stacks and rotate items whenever you sort.
+
+**Compatibility** · Version 0.4.1 targets SPT 5.0. The sorting changes were tested on SPT 5.0.1. [Foldables](https://github.com/ozen-m/SPT-Foldables) is optional.
+
+[Install](#installation) · [Quick start](#quick-start) · [Sorting presets](#sorting-presets) · [Troubleshooting](#troubleshooting)
 
 ## Installation
 
-Download the versioned `StashManagementHelper.*.zip` asset from [Releases](https://github.com/Markosz22/StashManagementHelper/releases). Extract its `BepInEx` folder into your SPT game folder next to `EscapeFromTarkov.exe`. The plugin DLL belongs in `BepInEx/plugins/StashManagementHelper/`. The ZIP leaves existing settings intact.
+1. Close the game. Download the `StashManagementHelper.<version>.zip` asset for your SPT version from [Releases](https://github.com/Markosz22/StashManagementHelper/releases). Skip GitHub’s source code archives.
+2. Extract the `BepInEx` folder into the SPT folder that contains `EscapeFromTarkov.exe`. Merge the folders if prompted.
+3. Check that the DLL is at `BepInEx/plugins/StashManagementHelper/StashManagementHelper.dll`. Start the game.
 
-## Publishing a release
+Already installed? Replace the old DLL in the same folder and keep your settings. See [Upgrading](#upgrading) for how custom orders migrate.
 
-1. Make sure `master` contains the desired `<Version>` in `StashManagementHelper.csproj` and that the corresponding tag is unused.
-2. Open [Release plugin](https://github.com/Markosz22/StashManagementHelper/actions/workflows/release.yml), select **Run workflow**, and leave the branch on `master`.
-3. Keep **Publish a GitHub release** checked to create the version tag, generate release notes and attach the verified ZIP. Uncheck it for a test build with a downloadable ZIP only.
+## Quick start
 
-## Features
+**For a space-saving sort**, left-click the stash **Sort** button. By default, larger storage capacity comes first, then larger physical items. Folding, merging and rotation are on.
 
-### Customizable Stash Sorting
-- Create your own sorting strategy or enhance the default EFT sorting
-- Automatically fold items to optimize space
-- Merge identical item stacks
-- Smart item rotation for optimal fit
-- Configurable empty rows at the top for item dumping
-- Bottom-up sorting option  
+**To group items by category** without editing a file, try this first.
 
-![{1D31F86E-3274-4D1D-B9E6-FB12E472A80E}](https://github.com/user-attachments/assets/f2339a85-65ef-4e22-9bdc-6d01b43a2270)
+1. Open the BepInEx configuration manager (usually **F12**) and search for `StashManagementHelper`.
+2. Under **(1) Options**, set **Sorting strategy** to **Custom sorting strategy**.
+3. Under **(2) Custom sorting strategy**, select **Enabled** for **Sort by item type**. Clear **Enabled** for container size, item size, weight and trader value.
+4. Close the menu and left-click **Sort**. Ammo comes first in the default category list. Select **Descending** as well to reverse it.
 
-### Sorting Strategies
-Configure sorting based on multiple criteria:
-- Container size
-- Item size
-- Item type with a customizable category order
-- Item weight
-- Item value
+**For a one-time sort**, right-click **Sort** while using the custom strategy. Choose **Sort by Trader Value** or **Sort by Item Weight**. Both put the highest values first. Your next normal sort uses your saved settings.
 
-![image](https://github.com/Markosz22/StashManagementHelper/assets/41615461/521ecce7-ceda-45cc-8ab2-7539cb11b550)
+## Settings
 
-## Usage
+Choose **Default EFT sorting** to keep the game’s item order while using general options like folding and merging. Choose **Custom sorting strategy** to use the criteria below.
 
-1. Configure settings according to your preferences (default settings optimized for maximum space efficiency)
-2. Press the sort button
-3. Global options (1) apply to both default and custom sorting methods
-4. Right-click the sort button to open a quick-action menu:
-   - **Default Sort**: based on your configured sorting options.
-   - **Sort by Value**: sorts items by descending value.
-   - **Sort by Weight**: sorts items by descending weight.
+| Custom criterion | JSON name | What it compares | Default |
+| --- | --- | --- | --- |
+| Sort by container size | `ContainerSize` | Internal storage capacity reported by EFT | Largest first |
+| Sort by item size | `CellSize` | Stash cells occupied (width × height) | Largest first |
+| Sort by item type | `ItemType` | Position in your category list | Off |
+| Sort by item weight | `Weight` | Total weight, including contents | Off |
+| Sort by item trader value | `Value` | Best available trader offer in roubles, independent of flea prices | Off |
 
-### Custom Configuration
-After first use, a `customSortConfig.json` file will be generated next to the plugin DLL. This file allows you to:
-- Modify `sortOrder` to prioritize different sorting criteria
-- Customize `itemTypeOrder` to define the sequence of item types when using type-based sorting
+**Enabled** sorts ascending. **Enabled + Descending** reverses that criterion. **None** and **Descending** alone both leave it off.
 
-The first enabled criterion in `sortOrder` takes priority. Each later criterion breaks ties. To sort mainly by category, move `ItemType` to the front and enable **Sort by item type** in BepInEx. Ascending follows the file from top to bottom. Descending reverses the known categories. Unknown items come last **within each type comparison** in either direction. A higher-priority size rule can still put a large item first.
+**Count storage space in single-use containers** is off by default. Gifts and sealed crates then sort like items without storage when comparing capacity. Turn it on to count any capacity EFT reports. A 5 × 3 Wooden gear crate still occupies 15 cells either way.
+
+<details>
+<summary>General options, trader sorting and Foldables</summary>
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| Fold items | On | Folds eligible items before sorting. |
+| Merge items | On | Combines compatible stacks in the same grid. Found-in-raid and other stacks stay separate. |
+| Rotate items | On | Tries alternate orientations to fit items in the stash. |
+| Flip sort direction | Off | Starts placing items at the bottom of the stash. Category order stays the same. |
+| Skip rows | 0 | Leaves room at the starting edge of the stash. Choose 0–10 rows, capped at half the grid height. |
+| Sort traders | Off | Applies custom ordering to trader inventories. |
+| Sort containers outside stash | Off | Extends sorting, folding and merging to equipped gear and other containers outside the stash. |
+| Fold containers with items inside | Off | Appears when Foldables is loaded. Allows folding non-empty containers when folding is enabled. |
+
+You can sort a backpack or rig inside the stash without enabling **Sort containers outside stash**. Folding and merging skip pinned or locked items.
+
+</details>
+
+## Sorting presets
+
+Run a custom sort once to create `BepInEx/plugins/StashManagementHelper/customSortConfig.json`. Open it in a text editor. Save your changes and sort again to reload them without restarting.
+
+- `sortOrder` sets priority. The first enabled rule wins. Later rules break ties.
+- `itemTypeOrder` sets the category sequence when **Sort by item type** is enabled.
+
+For each preset, enable only the two criteria shown in F12. Replace the array after `"sortOrder":` with the one in the last column. Keep the comma between the two JSON fields.
+
+| Goal | First | Tie-breaker | `sortOrder` array |
+| --- | --- | --- | --- |
+| Pack large items first (default) | Capacity ↓ | Size ↓ | `["ContainerSize","CellSize","ItemType","Weight","Value"]` |
+| Group categories, largest items first | Type ↑ | Size ↓ | `["ItemType","CellSize","ContainerSize","Weight","Value"]` |
+| Compare trader offers | Value ↓ | Type ↑ | `["Value","ItemType","ContainerSize","CellSize","Weight"]` |
+| Find heavy gear | Weight ↓ | Type ↑ | `["Weight","ItemType","ContainerSize","CellSize","Value"]` |
+| Group items with equal storage capacity | Capacity ↓ | Type ↑ | `["ContainerSize","ItemType","CellSize","Weight","Value"]` |
+
+↑ means **Enabled**. ↓ means **Enabled + Descending**.
+
+<details>
+<summary>Copy a complete configuration with all 31 categories</summary>
+
+This example uses the **Group categories** preset. Enable item type ascending and item size descending in F12. Move names within `itemTypeOrder` to change the groups. For example, move `"SingleUseContainers"` above `"Ammo"` to put gifts and reward crates first.
+
+```json
+{
+  "sortOrder": ["ItemType", "CellSize", "ContainerSize", "Weight", "Value"],
+  "itemTypeOrder": [
+    "Ammo", "Grenades", "Magazines", "Weapons",
+    "Headgear", "HeadgearArmor", "Facecovers", "Rigs",
+    "NightAndThermalVision", "Eyewear", "Melee", "Meds",
+    "Food", "Drink", "Mods", "RepairKits", "SpecialEquipment",
+    "Barter", "Keys", "Money", "Armor", "Info", "Maps", "Posters",
+    "Backpacks", "Headsets", "Containers", "SecureContainers",
+    "SingleUseContainers", "BallisticPlates", "Armband"
+  ]
+}
+```
+
+Use the exact spelling and capitalization shown. Keep both lists free of duplicates and blank names. The plugin adds missing categories back on the next custom sort.
+
+</details>
+
+<details>
+<summary>Which category does my item belong to?</summary>
 
 | Category in `itemTypeOrder` | Items |
 | --- | --- |
-| `Containers` | Ordinary storage cases and lockable containers |
-| `SecureContainers` | Secure containers such as Gamma |
-| `SingleUseContainers` | Gifts, Wooden gear crates, Arena crates, sealed event cases and promo boxes |
+| `Ammo` | Cartridges and ammunition boxes |
+| `Grenades` | Hand grenades and other throwables |
+| `Magazines` | Weapon magazines and cylinders |
+| `Weapons` | Firearms |
+| `Headgear` | Hats and helmets |
+| `HeadgearArmor` | Helmet attachments, covers and face shields |
+| `Facecovers` | Face covers, gas masks and ballistic masks |
+| `Rigs` | Tactical rigs and plate carriers |
+| `NightAndThermalVision` | Night vision devices and thermal scopes |
+| `Eyewear` | Glasses and goggles |
+| `Melee` | Knives and other melee weapons |
+| `Meds` | Medical kits, medicine and stimulants |
+| `Food` | Food |
+| `Drink` | Drinks |
+| `Mods` | Weapon parts and attachments |
+| `RepairKits` | Weapon and armor repair kits |
+| `SpecialEquipment` | Special tools, the Sacred Amulet and chemical lights |
+| `Barter` | Barter goods and dog tags |
+| `Keys` | Mechanical keys and keycards |
+| `Money` | Currency |
+| `Armor` | Body armor |
 | `Info` | Information items, notes, tapes, quest documents and extraction codes |
 | `Maps` | Map items |
 | `Posters` | Hideout posters |
-| `SpecialEquipment` | Special tools, the Sacred Amulet and chemical lights |
-| `Facecovers` | Face covers, including gas masks and ballistic masks |
+| `Backpacks` | Backpacks |
+| `Headsets` | Headsets |
+| `Containers` | Ordinary storage cases and lockable containers |
+| `SecureContainers` | Secure containers such as Gamma |
+| `SingleUseContainers` | Gifts, Wooden gear crates, Arena crates, sealed event cases and promo boxes |
+| `BallisticPlates` | Armor plates and inserts |
+| `Armband` | Armbands |
 
-**Count storage space in single-use containers** is off by default. Gifts and sealed crates then count as items without storage when comparing container capacity. Turn it on to use the capacity reported by EFT, if available. **Sort by item size** always uses the physical stash footprint.
+</details>
 
-#### Upgrading a custom order
+## Upgrading
 
-On the next custom sort, the plugin fills in missing categories beside their default neighbors without reordering your entries. It saves the original as `customSortConfig.json.bak` next to the file, using numbered backups if needed. You can move the new names anywhere in the list. An up-to-date file needs no rewrite.
+On the first custom sort after an upgrade, the plugin adds missing categories beside their default neighbors. Your existing groups keep their relative order. In 0.4.1, `SecureContainers` and `SingleUseContainers` follow `Containers`, while `Maps` and `Posters` follow `Info`.
 
-Keep both `sortOrder` and `itemTypeOrder` as arrays of unique, nonblank names. Invalid files stay untouched. If a backup or write fails, the plugin logs a warning and uses the order in memory. To restore your settings, close the game, keep a copy of the current file, then copy your chosen backup to `customSortConfig.json`. Missing categories will be added again on the next custom sort.
+Before writing changes, the plugin saves `customSortConfig.json.bak` alongside your file. Later backups use numbered suffixes. An up-to-date file needs no rewrite. If saving fails, the plugin logs a warning and uses the order in memory.
 
-## Checking item coverage after an SPT update
+To restore a backup, close the game, keep a copy of the current file and copy your chosen backup to `customSortConfig.json`. The next custom sort will add any missing categories again.
 
-Run these commands from the repository root with the .NET 10 SDK. No game installation or player profile is required.
+## Troubleshooting
 
-```sh
-dotnet restore StashManagementHelper.csproj --configfile NuGet.Config
-dotnet build StashManagementHelper.csproj -c Release --no-restore
-dotnet run --project tools/ItemChecks -c Release
-```
+**Why are containers still first after I moved ammo to the top?** Check that item type is enabled, **Descending** is clear and `ItemType` comes before any enabled size criteria. Use the [category quick start](#quick-start) to isolate type sorting.
 
-The development tool uses Roslyn to read the ordered `is` and `or` patterns in [ItemTypes.cs](SortingStrategy/ItemTypes.cs) against the game's compile references. Unsupported conditions fail validation. It also checks the [default order](SortingStrategy/ItemTypes.Order.cs) and runs regression tests for sorting and configuration upgrades in a temporary directory.
+**Why are other items mixed into a group?** The game can fill gaps between large items with smaller ones. Unknown types come last when comparing categories in either direction. A higher-priority rule can still put a large unknown item first.
 
-1. Compare [reviewed.txt](tools/ItemChecks/reviewed.txt) with `tools/ItemChecks/obj/current.txt`. Each row shows the full class name, direct parent, matches in priority order and the winning category or exclusion reason. Even a new subclass covered by an existing rule needs review.
-2. Check unexpected matches against the game hierarchy and, when available, SPT's `database/templates/items.json`. Place specific matches before their parent classes. For an item that cannot be sorted, document the exact class and reason in [Program.cs](tools/ItemChecks/Program.cs). Exclusions never extend to descendants.
-3. Rerun the tool and review every difference. Only after review, update the affected rows in `reviewed.txt` from the generated report. Commit the reviewed list with the code. The tool never updates it automatically.
-4. Rerun the checks. The pull request and release workflows run them too. Packaging stops on failure. The installation ZIP still contains only the plugin DLL.
+**Where are my settings?** Check `BepInEx/config/com.markosz.stashmanagementhelper.cfg` for the F12 options. The separate JSON file appears beside the DLL after the first custom sort. If neither appears, check the installation path for an extra `BepInEx` folder.
 
-For an in-game check, put `SingleUseContainers` between two categories in a test stash. Verify gifts and Wooden gear crates follow that order with only item type enabled, then reverse it. Compare both capacity settings with container size first. Check physical size separately. A crate's template grid alone does not establish the capacity EFT reports at runtime.
+**How do I reset my custom order?** Close the game and move `customSortConfig.json` out of the plugin folder. Run a custom sort to generate fresh defaults. Invalid files stay untouched, so check the log for JSON errors if edits have no effect.
+
+**Still stuck?** [Report a problem](https://github.com/Markosz22/StashManagementHelper/issues) with your SPT and plugin versions, active sort settings, expected order and a screenshot. Search `BepInEx/LogOutput.log` for `StashManagementHelper` and include relevant lines. Remove personal information before posting.
+
+## Uninstallation
+
+Close the game and remove `StashManagementHelper.dll` from its plugin folder. Keep the JSON and BepInEx settings for a future reinstall or remove them too. Uninstalling leaves your stash in its current arrangement.
+
+[Contributing, testing and publishing releases](CONTRIBUTING.md) · [MIT license](LICENSE)
