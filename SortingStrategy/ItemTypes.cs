@@ -3,39 +3,8 @@ using EFT.InventoryLogic;
 
 namespace StashManagementHelper.SortingStrategy;
 
-public static class ItemTypes
+public static partial class ItemTypes
 {
-    public enum ItemType
-    {
-        Weapons,
-        Armor,
-        Magazines,
-        Ammo,
-        Meds,
-        Food,
-        Drink,
-        Melee,
-        Mods,
-        Grenades,
-        Barter,
-        Rigs,
-        Eyewear,
-        Containers,
-        Headgear,
-        Facecovers,
-        Headsets,
-        Keys,
-        RepairKits,
-        NightAndThermalVision,
-        SpecialEquipment,
-        BallisticPlates,
-        Money,
-        Backpacks,
-        Info,
-        HeadgearArmor,
-        Armband
-    }
-
     /// <summary>
     /// Matchers in specificity order. <see cref="SpecialWeapon"/> is a <see cref="Weapon"/> and
     /// <see cref="SpecialScope"/> is a <see cref="Mod"/>, so night/thermal must be checked first.
@@ -48,6 +17,7 @@ public static class ItemTypes
         (ItemType.BallisticPlates, item => item is ArmorPlate),
         (ItemType.Eyewear, item => item is Visors),
         (ItemType.Headgear, item => item is Headwear),
+        (ItemType.Facecovers, item => item is FaceCover),
         (ItemType.HeadgearArmor, item => item is ArmoredEquipment),
         (ItemType.Melee, item => item is Knife),
         (ItemType.Weapons, item => item is Weapon),
@@ -60,15 +30,18 @@ public static class ItemTypes
         (ItemType.Grenades, item => item is ThrowWeap),
         (ItemType.Barter, item => item is BarterItem),
         (ItemType.Rigs, item => item is Vest),
-        (ItemType.Facecovers, item => item is FaceCover),
         (ItemType.Headsets, item => item is Headphones),
         (ItemType.Keys, item => item is Key),
-        (ItemType.Containers, item => item is SimpleContainer),
+        (ItemType.Containers, item => item is SimpleContainer or LockableContainer),
+        (ItemType.SecureContainers, item => item is MobContainer),
+        (ItemType.SingleUseContainers, item => item is SingleUseContainer),
         (ItemType.Backpacks, item => item is Backpack),
         (ItemType.RepairKits, item => item is RepairKit),
-        (ItemType.SpecialEquipment, item => item is SpecItem),
+        (ItemType.SpecialEquipment, item => item is SpecItem or CultistAmulet or ChemLight),
         (ItemType.Money, item => item is Money),
-        (ItemType.Info, item => item is Info),
+        (ItemType.Info, item => item is Info or SecretExit or CompletableItem or BattlePassItem or QuestItems),
+        (ItemType.Maps, item => item is Map),
+        (ItemType.Posters, item => item is Flyer),
         (ItemType.Armband, item => item is ArmBand),
     ];
 }

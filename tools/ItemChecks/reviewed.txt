@@ -1,0 +1,163 @@
+EFT.InventoryLogic.Ammo | EFT.InventoryLogic.StackableItem | EFT.InventoryLogic.Ammo→Ammo | Ammo
+EFT.InventoryLogic.AmmoBox | EFT.InventoryLogic.ContainerCollection | EFT.InventoryLogic.AmmoBox→Ammo | Ammo
+EFT.InventoryLogic.ArenaContainer | EFT.InventoryLogic.SingleUseContainer | EFT.InventoryLogic.SingleUseContainer→SingleUseContainers | SingleUseContainers
+EFT.InventoryLogic.ArmBand | EFT.InventoryLogic.Equipment | EFT.InventoryLogic.ArmBand→Armband | Armband
+EFT.InventoryLogic.Armor | EFT.InventoryLogic.ArmoredEquipment | EFT.InventoryLogic.Armor→Armor, EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | Armor
+EFT.InventoryLogic.ArmorPlate | EFT.InventoryLogic.ArmoredEquipment | EFT.InventoryLogic.ArmorPlate→BallisticPlates, EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | BallisticPlates
+EFT.InventoryLogic.ArmoredEquipment | EFT.InventoryLogic.Equipment | EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | HeadgearArmor
+EFT.InventoryLogic.AssaultCarbine | EFT.InventoryLogic.BaseAssault | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.AssaultRifle | EFT.InventoryLogic.BaseAssault | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.AssaultScope | EFT.InventoryLogic.SightMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.AuxiliaryMod | EFT.InventoryLogic.Mod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Backpack | EFT.InventoryLogic.SearchableItem | EFT.InventoryLogic.Backpack→Backpacks | Backpacks
+EFT.InventoryLogic.BallisticMask | EFT.InventoryLogic.FaceCover | EFT.InventoryLogic.FaceCover→Facecovers, EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | Facecovers
+EFT.InventoryLogic.Barrel | EFT.InventoryLogic.MasterMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.BarterItem | EFT.InventoryLogic.Item | EFT.InventoryLogic.BarterItem→Barter | Barter
+EFT.InventoryLogic.BarterOther | EFT.InventoryLogic.BarterItem | EFT.InventoryLogic.BarterItem→Barter | Barter
+EFT.InventoryLogic.BaseAssault | EFT.InventoryLogic.Weapon | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.Battery | EFT.InventoryLogic.BarterItem | EFT.InventoryLogic.BarterItem→Barter | Barter
+EFT.InventoryLogic.BattlePassItem | EFT.InventoryLogic.StackableItem | EFT.InventoryLogic.BattlePassItem→Info | Info
+EFT.InventoryLogic.Bipod | EFT.InventoryLogic.FunctionalMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.BuildingMaterial | EFT.InventoryLogic.BarterItem | EFT.InventoryLogic.BarterItem→Barter | Barter
+EFT.InventoryLogic.BuiltInInserts | EFT.InventoryLogic.ArmorPlate | EFT.InventoryLogic.ArmorPlate→BallisticPlates, EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | BallisticPlates
+EFT.InventoryLogic.Charge | EFT.InventoryLogic.GearMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.ChemLight | EFT.InventoryLogic.Item | EFT.InventoryLogic.ChemLight→SpecialEquipment | SpecialEquipment
+EFT.InventoryLogic.ChestRig | EFT.InventoryLogic.Vest | EFT.InventoryLogic.Vest→Rigs | Rigs
+EFT.InventoryLogic.CollectiveItem | EFT.InventoryLogic.Item |  | Excluded: Virtual grouping of other items
+EFT.InventoryLogic.Collimator | EFT.InventoryLogic.SightMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.CompactCollimator | EFT.InventoryLogic.SightMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Compass | EFT.InventoryLogic.SpecItem | EFT.InventoryLogic.SpecItem→SpecialEquipment | SpecialEquipment
+EFT.InventoryLogic.Compensator | EFT.InventoryLogic.MuzzleMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.CompletableItem | EFT.InventoryLogic.Item | EFT.InventoryLogic.CompletableItem→Info | Info
+EFT.InventoryLogic.CompoundItem | EFT.InventoryLogic.ContainerCollection |  | Excluded: Common base of unrelated equipment and containers
+EFT.InventoryLogic.ContainerCollection | EFT.InventoryLogic.Item |  | Excluded: Common base of grid and ammo containers
+EFT.InventoryLogic.CultistAmulet | EFT.InventoryLogic.Item | EFT.InventoryLogic.CultistAmulet→SpecialEquipment | SpecialEquipment
+EFT.InventoryLogic.CylinderMagazine | EFT.InventoryLogic.Magazine | EFT.InventoryLogic.Magazine→Magazines, EFT.InventoryLogic.Mod→Mods | Magazines
+EFT.InventoryLogic.Dogtag | EFT.InventoryLogic.BarterItem | EFT.InventoryLogic.BarterItem→Barter | Barter
+EFT.InventoryLogic.Drink | EFT.InventoryLogic.FoodDrink | EFT.InventoryLogic.Drink→Drink | Drink
+EFT.InventoryLogic.Drugs | EFT.InventoryLogic.Meds | EFT.InventoryLogic.Meds→Meds | Meds
+EFT.InventoryLogic.Electronics | EFT.InventoryLogic.BarterItem | EFT.InventoryLogic.BarterItem→Barter | Barter
+EFT.InventoryLogic.EmptyHands | EFT.InventoryLogic.Item |  | Excluded: Unequipped hands placeholder
+EFT.InventoryLogic.Equipment | EFT.InventoryLogic.CompoundItem |  | Excluded: Shared base of worn equipment
+EFT.InventoryLogic.EventContainer | EFT.InventoryLogic.SingleUseContainer | EFT.InventoryLogic.SingleUseContainer→SingleUseContainers | SingleUseContainers
+EFT.InventoryLogic.FaceCover | EFT.InventoryLogic.ArmoredEquipment | EFT.InventoryLogic.FaceCover→Facecovers, EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | Facecovers
+EFT.InventoryLogic.FaceShields | EFT.InventoryLogic.HelmetGear | EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | HeadgearArmor
+EFT.InventoryLogic.FlashHider | EFT.InventoryLogic.MuzzleMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Flashlight | EFT.InventoryLogic.FunctionalMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Flyer | EFT.InventoryLogic.Item | EFT.InventoryLogic.Flyer→Posters | Posters
+EFT.InventoryLogic.Food | EFT.InventoryLogic.FoodDrink | EFT.InventoryLogic.Food→Food | Food
+EFT.InventoryLogic.FoodDrink | EFT.InventoryLogic.Item |  | Excluded: Shared base of separate food and drink groups
+EFT.InventoryLogic.Foregrip | EFT.InventoryLogic.FunctionalMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Fuel | EFT.InventoryLogic.BarterItem | EFT.InventoryLogic.BarterItem→Barter | Barter
+EFT.InventoryLogic.FunctionalMod | EFT.InventoryLogic.Mod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.GameDisk | EFT.InventoryLogic.Info | EFT.InventoryLogic.Info→Info | Info
+EFT.InventoryLogic.GasMask | EFT.InventoryLogic.FaceCover | EFT.InventoryLogic.FaceCover→Facecovers, EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | Facecovers
+EFT.InventoryLogic.Gasblock | EFT.InventoryLogic.FunctionalMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.GearMod | EFT.InventoryLogic.Mod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.GrenadeLauncher | EFT.InventoryLogic.Weapon | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.Handguard | EFT.InventoryLogic.MasterMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Hat | EFT.InventoryLogic.Headwear | EFT.InventoryLogic.Headwear→Headgear, EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | Headgear
+EFT.InventoryLogic.HeadSet | EFT.InventoryLogic.Headphones | EFT.InventoryLogic.Headphones→Headsets | Headsets
+EFT.InventoryLogic.Headphones | EFT.InventoryLogic.Equipment | EFT.InventoryLogic.Headphones→Headsets | Headsets
+EFT.InventoryLogic.Headwear | EFT.InventoryLogic.ArmoredEquipment | EFT.InventoryLogic.Headwear→Headgear, EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | Headgear
+EFT.InventoryLogic.Helmet | EFT.InventoryLogic.Headwear | EFT.InventoryLogic.Headwear→Headgear, EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | Headgear
+EFT.InventoryLogic.HelmetArmor | EFT.InventoryLogic.HelmetGear | EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | HeadgearArmor
+EFT.InventoryLogic.HelmetCover | EFT.InventoryLogic.HelmetGear | EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | HeadgearArmor
+EFT.InventoryLogic.HelmetGear | EFT.InventoryLogic.ArmoredEquipment | EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | HeadgearArmor
+EFT.InventoryLogic.HelmetHeadSet | EFT.InventoryLogic.Headphones | EFT.InventoryLogic.Headphones→Headsets | Headsets
+EFT.InventoryLogic.HideoutAreaContainer | EFT.InventoryLogic.CompoundItem |  | Excluded: Hideout storage root
+EFT.InventoryLogic.HouseholdGoods | EFT.InventoryLogic.BarterItem | EFT.InventoryLogic.BarterItem→Barter | Barter
+EFT.InventoryLogic.Info | EFT.InventoryLogic.Item | EFT.InventoryLogic.Info→Info | Info
+EFT.InventoryLogic.InventoryEquipment | EFT.InventoryLogic.CompoundItem |  | Excluded: Character inventory root
+EFT.InventoryLogic.IronSight | EFT.InventoryLogic.SightMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Jewelry | EFT.InventoryLogic.BarterItem | EFT.InventoryLogic.BarterItem→Barter | Barter
+EFT.InventoryLogic.Key | EFT.InventoryLogic.Item | EFT.InventoryLogic.Key→Keys | Keys
+EFT.InventoryLogic.KeyMechanical | EFT.InventoryLogic.Key | EFT.InventoryLogic.Key→Keys | Keys
+EFT.InventoryLogic.Keycard | EFT.InventoryLogic.Key | EFT.InventoryLogic.Key→Keys | Keys
+EFT.InventoryLogic.Knife | EFT.InventoryLogic.Item | EFT.InventoryLogic.Knife→Melee | Melee
+EFT.InventoryLogic.Launcher | EFT.InventoryLogic.GearMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.LightLaser | EFT.InventoryLogic.FunctionalMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Lmg | EFT.InventoryLogic.MachineGun | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.LocationContainer | EFT.InventoryLogic.SingleUseContainer | EFT.InventoryLogic.SingleUseContainer→SingleUseContainers | SingleUseContainers
+EFT.InventoryLogic.LockableContainer | EFT.InventoryLogic.CompoundItem | EFT.InventoryLogic.LockableContainer→Containers | Containers
+EFT.InventoryLogic.LootContainer | EFT.InventoryLogic.SearchableItem |  | Excluded: World loot object
+EFT.InventoryLogic.Lubricant | EFT.InventoryLogic.BarterItem | EFT.InventoryLogic.BarterItem→Barter | Barter
+EFT.InventoryLogic.MachineGun | EFT.InventoryLogic.Weapon | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.Magazine | EFT.InventoryLogic.GearMod | EFT.InventoryLogic.Magazine→Magazines, EFT.InventoryLogic.Mod→Mods | Magazines
+EFT.InventoryLogic.Map | EFT.InventoryLogic.Item | EFT.InventoryLogic.Map→Maps | Maps
+EFT.InventoryLogic.MarkOfUnknown | EFT.InventoryLogic.SpecItem | EFT.InventoryLogic.SpecItem→SpecialEquipment | SpecialEquipment
+EFT.InventoryLogic.MarksmanRifle | EFT.InventoryLogic.Weapon | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.Mask | EFT.InventoryLogic.FaceCover | EFT.InventoryLogic.FaceCover→Facecovers, EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | Facecovers
+EFT.InventoryLogic.MasterMod | EFT.InventoryLogic.Mod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.MedKit | EFT.InventoryLogic.Meds | EFT.InventoryLogic.Meds→Meds | Meds
+EFT.InventoryLogic.Medical | EFT.InventoryLogic.Meds | EFT.InventoryLogic.Meds→Meds | Meds
+EFT.InventoryLogic.MedicalSupplies | EFT.InventoryLogic.BarterItem | EFT.InventoryLogic.BarterItem→Barter | Barter
+EFT.InventoryLogic.Meds | EFT.InventoryLogic.Item | EFT.InventoryLogic.Meds→Meds | Meds
+EFT.InventoryLogic.MobContainer | EFT.InventoryLogic.SearchableItem | EFT.InventoryLogic.MobContainer→SecureContainers | SecureContainers
+EFT.InventoryLogic.Mod | EFT.InventoryLogic.CompoundItem | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Money | EFT.InventoryLogic.StackableItem | EFT.InventoryLogic.Money→Money | Money
+EFT.InventoryLogic.Mount | EFT.InventoryLogic.GearMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.MultiTool | EFT.InventoryLogic.SpecItem | EFT.InventoryLogic.SpecItem→SpecialEquipment | SpecialEquipment
+EFT.InventoryLogic.MuzzleCombo | EFT.InventoryLogic.MuzzleMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.MuzzleMod | EFT.InventoryLogic.FunctionalMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.NightVision | EFT.InventoryLogic.SpecialScope | EFT.InventoryLogic.SpecialScope→NightAndThermalVision, EFT.InventoryLogic.Mod→Mods | NightAndThermalVision
+EFT.InventoryLogic.NoteItem | EFT.InventoryLogic.CompletableItem | EFT.InventoryLogic.CompletableItem→Info | Info
+EFT.InventoryLogic.OneHandedLongMelee | EFT.InventoryLogic.Knife | EFT.InventoryLogic.Knife→Melee | Melee
+EFT.InventoryLogic.OneHandedShortMelee | EFT.InventoryLogic.Knife | EFT.InventoryLogic.Knife→Melee | Melee
+EFT.InventoryLogic.OpticScope | EFT.InventoryLogic.SightMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Pistol | EFT.InventoryLogic.Weapon | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.PistolGrip | EFT.InventoryLogic.MasterMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.PlantingKit | EFT.InventoryLogic.SpecItem | EFT.InventoryLogic.SpecItem→SpecialEquipment | SpecialEquipment
+EFT.InventoryLogic.PlateCarrier | EFT.InventoryLogic.Vest | EFT.InventoryLogic.Vest→Rigs | Rigs
+EFT.InventoryLogic.Plates | EFT.InventoryLogic.ArmorPlate | EFT.InventoryLogic.ArmorPlate→BallisticPlates, EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | BallisticPlates
+EFT.InventoryLogic.Pms | EFT.InventoryLogic.MuzzleMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Pockets | EFT.InventoryLogic.SearchableItem |  | Excluded: Character pocket slots
+EFT.InventoryLogic.PortableRangeFinder | EFT.InventoryLogic.SpecItem | EFT.InventoryLogic.SpecItem→SpecialEquipment | SpecialEquipment
+EFT.InventoryLogic.PromoContainer | EFT.InventoryLogic.SingleUseContainer | EFT.InventoryLogic.SingleUseContainer→SingleUseContainers | SingleUseContainers
+EFT.InventoryLogic.QuestItems | EFT.InventoryLogic.Item | EFT.InventoryLogic.QuestItems→Info | Info
+EFT.InventoryLogic.RadioTransmitter | EFT.InventoryLogic.SpecItem | EFT.InventoryLogic.SpecItem→SpecialEquipment | SpecialEquipment
+EFT.InventoryLogic.RailCovers | EFT.InventoryLogic.FunctionalMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Receiver | EFT.InventoryLogic.MasterMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.RecorderItem | EFT.InventoryLogic.SpecItem | EFT.InventoryLogic.SpecItem→SpecialEquipment | SpecialEquipment
+EFT.InventoryLogic.RepairKit | EFT.InventoryLogic.SpecItem | EFT.InventoryLogic.RepairKit→RepairKits, EFT.InventoryLogic.SpecItem→SpecialEquipment | RepairKits
+EFT.InventoryLogic.Revolver | EFT.InventoryLogic.Weapon | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.RevolverLauncher | EFT.InventoryLogic.Revolver | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.RevolverPistol | EFT.InventoryLogic.Revolver | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.RevolverShotgun | EFT.InventoryLogic.Revolver | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.RewardContainer | EFT.InventoryLogic.SingleUseContainer | EFT.InventoryLogic.SingleUseContainer→SingleUseContainers | SingleUseContainers
+EFT.InventoryLogic.Rocket | EFT.InventoryLogic.Ammo | EFT.InventoryLogic.Ammo→Ammo | Ammo
+EFT.InventoryLogic.RocketLauncher | EFT.InventoryLogic.Weapon | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.Saw | EFT.InventoryLogic.MachineGun | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.SearchableItem | EFT.InventoryLogic.CompoundItem |  | Excluded: Shared base of wearable and world containers
+EFT.InventoryLogic.SecretExit | EFT.InventoryLogic.Item | EFT.InventoryLogic.SecretExit→Info | Info
+EFT.InventoryLogic.Shaft | EFT.InventoryLogic.GearMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Shotgun | EFT.InventoryLogic.Weapon | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.SightMod | EFT.InventoryLogic.FunctionalMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.Silencer | EFT.InventoryLogic.MuzzleMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.SimpleContainer | EFT.InventoryLogic.CompoundItem | EFT.InventoryLogic.SimpleContainer→Containers | Containers
+EFT.InventoryLogic.SingleUseContainer | EFT.InventoryLogic.CompoundItem | EFT.InventoryLogic.SingleUseContainer→SingleUseContainers | SingleUseContainers
+EFT.InventoryLogic.Smg | EFT.InventoryLogic.Weapon | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.SniperRifle | EFT.InventoryLogic.Weapon | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.SortingTable | EFT.InventoryLogic.Stash |  | Excluded: Temporary sorting grid
+EFT.InventoryLogic.SpecItem | EFT.InventoryLogic.Item | EFT.InventoryLogic.SpecItem→SpecialEquipment | SpecialEquipment
+EFT.InventoryLogic.SpecialScope | EFT.InventoryLogic.SightMod | EFT.InventoryLogic.SpecialScope→NightAndThermalVision, EFT.InventoryLogic.Mod→Mods | NightAndThermalVision
+EFT.InventoryLogic.SpecialWeapon | EFT.InventoryLogic.Weapon | EFT.InventoryLogic.SpecialWeapon→NightAndThermalVision, EFT.InventoryLogic.Weapon→Weapons | NightAndThermalVision
+EFT.InventoryLogic.SpringDrivenCylinder | EFT.InventoryLogic.CylinderMagazine | EFT.InventoryLogic.Magazine→Magazines, EFT.InventoryLogic.Mod→Mods | Magazines
+EFT.InventoryLogic.StackableItem | EFT.InventoryLogic.Item |  | Excluded: Common base of money, ammo and documents
+EFT.InventoryLogic.Stash | EFT.InventoryLogic.CompoundItem |  | Excluded: Stash root
+EFT.InventoryLogic.StationaryContainer | EFT.InventoryLogic.CompoundItem |  | Excluded: Fixed world storage
+EFT.InventoryLogic.StationaryWeapons | EFT.InventoryLogic.Weapon | EFT.InventoryLogic.Weapon→Weapons | Weapons
+EFT.InventoryLogic.Stimulator | EFT.InventoryLogic.Meds | EFT.InventoryLogic.Meds→Meds | Meds
+EFT.InventoryLogic.Stock | EFT.InventoryLogic.GearMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.TacticalCombo | EFT.InventoryLogic.FunctionalMod | EFT.InventoryLogic.Mod→Mods | Mods
+EFT.InventoryLogic.TapeItem | EFT.InventoryLogic.CompletableItem | EFT.InventoryLogic.CompletableItem→Info | Info
+EFT.InventoryLogic.Tarko | EFT.InventoryLogic.BarterItem | EFT.InventoryLogic.BarterItem→Barter | Barter
+EFT.InventoryLogic.ThermalVision | EFT.InventoryLogic.SpecialScope | EFT.InventoryLogic.SpecialScope→NightAndThermalVision, EFT.InventoryLogic.Mod→Mods | NightAndThermalVision
+EFT.InventoryLogic.ThrowWeap | EFT.InventoryLogic.Item | EFT.InventoryLogic.ThrowWeap→Grenades | Grenades
+EFT.InventoryLogic.Tool | EFT.InventoryLogic.BarterItem | EFT.InventoryLogic.BarterItem→Barter | Barter
+EFT.InventoryLogic.TwoHandedMelee | EFT.InventoryLogic.Knife | EFT.InventoryLogic.Knife→Melee | Melee
+EFT.InventoryLogic.UnknownItem | EFT.InventoryLogic.Item |  | Excluded: EFT placeholder uses the unknown-last fallback
+EFT.InventoryLogic.Vest | EFT.InventoryLogic.SearchableItem | EFT.InventoryLogic.Vest→Rigs | Rigs
+EFT.InventoryLogic.Visors | EFT.InventoryLogic.ArmoredEquipment | EFT.InventoryLogic.Visors→Eyewear, EFT.InventoryLogic.ArmoredEquipment→HeadgearArmor | Eyewear
+EFT.InventoryLogic.VolumetricThrowWeap | EFT.InventoryLogic.ThrowWeap | EFT.InventoryLogic.ThrowWeap→Grenades | Grenades
+EFT.InventoryLogic.Weapon | EFT.InventoryLogic.CompoundItem | EFT.InventoryLogic.Weapon→Weapons | Weapons
