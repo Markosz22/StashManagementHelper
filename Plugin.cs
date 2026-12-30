@@ -1,5 +1,4 @@
-﻿using BepInEx;
-using BepInEx.Logging;
+using BepInEx;
 using BepInEx.Unity.IL2CPP;
 using StashManagementHelper.Configuration;
 using StashManagementHelper.Helpers;
@@ -7,7 +6,7 @@ using StashManagementHelper.Patches;
 
 namespace StashManagementHelper;
 
-[BepInPlugin("com.markosz.stashmanagementhelper", "Markosz-StashManagementHelper", "2.0.0")]
+[BepInPlugin(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
 [BepInDependency("com.ozen.foldables", BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
 {
@@ -25,6 +24,6 @@ public class Plugin : BasePlugin
         new SortPatch().Enable();
         new GridSortPanelContextPatch().Enable();
 
-        Log.LogInfo("Plugin com.markosz.stashmanagementhelper is loaded!");
+        Log.LogInfo($"Plugin {PluginInfo.PLUGIN_GUID} is loaded!");
     }
 }

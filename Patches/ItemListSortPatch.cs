@@ -14,10 +14,8 @@ public class ItemListSortPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
-        return AccessTools.Method(typeof(ItemSorter), "Sort");
+        return AccessTools.Method(typeof(ItemSorter), nameof(ItemSorter.Sort), [typeof(IEnumerable<Item>)]);
     }
-
-
 
     [PatchPostfix]
     private static void PatchPostfix(ref List<Item> __result)
@@ -35,6 +33,5 @@ public class ItemListSortPatch : ModulePatch
         {
             __result = __result.SortItems();
         }
-
     }
 }

@@ -6,6 +6,7 @@ using HarmonyLib;
 using SPTushonka.Reflection.Patching;
 using SPTushonka.GameClasses;
 using StashManagementHelper.Configuration;
+using StashManagementHelper.Helpers;
 using StashManagementHelper.SortingStrategy;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -17,7 +18,7 @@ namespace StashManagementHelper.Patches
     {
         private const string SortButtonName = "Sort";
         private const string IconNameSubstring = "icon";
-        private const string ArialFontPath = "Arial.ttf";
+        private const string LabelFontPath = "LegacyRuntime.ttf";
         private const string MenuCanvasName = "SMH_MenuCanvas";
         private const string MenuBlockerName = "CustomMenuBlocker";
         private const string CustomSortMenuName = "CustomSortMenu";
@@ -28,7 +29,6 @@ namespace StashManagementHelper.Patches
         private static GameObject _customMenu;
         private static Button _sortBtn;
         private static GridSortPanel _sortPanel;
-        private static GameObject _buttonTemplate;
         // Full-screen blocker to close menu on outside click
         private static GameObject _menuBlocker;
         // Overlay canvas for the menu
@@ -61,7 +61,7 @@ namespace StashManagementHelper.Patches
                 return;
             }
 
-            _sortPanel = __instance;
+            TraderExtensions.RefreshSupplyData();
 
             var currentSortBtn = __instance.GetComponentsInChildren<Button>(true)
                 .FirstOrDefault(b => b.name.IndexOf(SortButtonName, StringComparison.OrdinalIgnoreCase) >= 0);
@@ -72,8 +72,6 @@ namespace StashManagementHelper.Patches
                 return;
             }
 
-            _sortBtn = currentSortBtn;
-
             if (currentSortBtn.GetComponent<SMHSortButtonMarker>() != null)
             {
                 return;
@@ -82,7 +80,7 @@ namespace StashManagementHelper.Patches
             var eventTrigger = currentSortBtn.gameObject.GetComponent<EventTrigger>() ?? currentSortBtn.gameObject.AddComponent<EventTrigger>();
 
             var entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
-            entry.callback.AddListener(data => OnPointerClick((PointerEventData)data, currentSortBtn));
+            entry.callback.AddListener(data => OnPointerClick((PointerEventData)data, currentSortBtn, __instance));
             eventTrigger.triggers.Add(entry);
 
             currentSortBtn.gameObject.AddComponent<SMHSortButtonMarker>();
@@ -93,7 +91,8 @@ namespace StashManagementHelper.Patches
         /// </summary>
         /// <param name="eventData">The pointer event data.</param>
         /// <param name="clickedButton">The button that was clicked.</param>
-        private static void OnPointerClick(PointerEventData eventData, Button clickedButton)
+        /// <param name="panel">The panel that owns the clicked button.</param>
+        private static void OnPointerClick(PointerEventData eventData, Button clickedButton, GridSortPanel panel)
         {
             if (eventData.button != PointerEventData.InputButton.Right)
             {
@@ -106,10 +105,19 @@ namespace StashManagementHelper.Patches
                 return;
             }
 
+            _sortPanel = panel;
             _sortBtn = clickedButton;
 
             DestroyCustomMenu();
-            ShowCustomMenu(eventData);
+            try
+            {
+                ShowCustomMenu(eventData);
+            }
+            catch (Exception ex)
+            {
+                DestroyCustomMenu();
+                ItemManager.Logger.LogError($"Failed to open sort menu: {ex}");
+            }
         }
 
         /// <summary>
@@ -132,12 +140,6 @@ namespace StashManagementHelper.Patches
         /// <param name="eventData">The pointer event data from the click event.</param>
         private static void ShowCustomMenu(PointerEventData eventData)
         {
-            // Cache the original sort button as the template
-            if (_buttonTemplate == null && _sortBtn != null)
-            {
-                _buttonTemplate = _sortBtn.gameObject;
-            }
-
             // Create overlay canvas for the menu
             _menuCanvasObj = new GameObject(MenuCanvasName);
             var menuCanvas = _menuCanvasObj.AddComponent<Canvas>();
@@ -216,7 +218,7 @@ namespace StashManagementHelper.Patches
         private static void CreateMenuButton(string caption, Action action)
         {
             // Clone the original sort button as template
-            var btnObj = UnityEngine.Object.Instantiate(_buttonTemplate, _customMenu.transform, false);
+            var btnObj = UnityEngine.Object.Instantiate(_sortBtn.gameObject, _customMenu.transform, false);
             btnObj.name = caption + "Button";
 
             // Remove any old triggers or markers
@@ -307,7 +309,7 @@ namespace StashManagementHelper.Patches
                 iconSource = iconCandidate;
             }
 
-            if (iconSource != null)
+            if (iconSource != null && iconSource.sprite != null)
             {
                 CreateIconObject(iconSource.sprite, iconSource.color, btnObj.transform);
             }
@@ -328,11 +330,10 @@ namespace StashManagementHelper.Patches
             var iconObj = new GameObject(IconGameObjectName);
             iconObj.AddComponent<RectTransform>();
             iconObj.AddComponent<CanvasRenderer>();
-            iconObj.AddComponent<CanvasRenderer>();
+            var iconImage = iconObj.AddComponent<Image>();
 
             iconObj.transform.SetParent(parent, false);
 
-            var iconImage = iconObj.GetComponent<Image>();
             iconImage.sprite = sprite;
             iconImage.color = color;
             iconImage.raycastTarget = false;
@@ -367,7 +368,7 @@ namespace StashManagementHelper.Patches
             txtComp.text = caption;
             txtComp.alignment = TextAnchor.MiddleCenter;
             txtComp.color = Color.white;
-            txtComp.font = Resources.GetBuiltinResource<Font>(ArialFontPath);
+            txtComp.font = Resources.GetBuiltinResource<Font>(LabelFontPath);
             txtComp.fontSize = 14;
             txtComp.raycastTarget = false;
 

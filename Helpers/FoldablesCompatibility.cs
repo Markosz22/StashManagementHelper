@@ -1,7 +1,5 @@
-using BepInEx.Bootstrap;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
-
 
 namespace StashManagementHelper.Helpers;
 
@@ -32,4 +30,3 @@ public static class FoldablesCompatibility
         }
     }
 }
-
