@@ -2,6 +2,16 @@
 
 A Single Player Tushonka (SPT) plugin that enhances stash management with configurable sorting capabilities.
 
+## Installation
+
+Download the versioned `StashManagementHelper.*.zip` asset from [Releases](https://github.com/Markosz22/StashManagementHelper/releases). Extract its `BepInEx` folder into your SPT game folder next to `EscapeFromTarkov.exe`. The plugin DLL belongs in `BepInEx/plugins/StashManagementHelper/`. The ZIP leaves existing settings intact.
+
+## Publishing a release
+
+1. Make sure `master` contains the desired `<Version>` in `StashManagementHelper.csproj` and that the corresponding tag is unused.
+2. Open [Release plugin](https://github.com/Markosz22/StashManagementHelper/actions/workflows/release.yml), select **Run workflow**, and leave the branch on `master`.
+3. Keep **Publish a GitHub release** checked to create the version tag, generate release notes and attach the verified ZIP. Uncheck it for a test build with a downloadable ZIP only.
+
 ## Features
 
 ### Customizable Stash Sorting
