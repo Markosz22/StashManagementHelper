@@ -11,19 +11,31 @@ namespace StashManagementHelper.SortingStrategy;
 
 internal sealed class SortConfiguration(string path)
 {
-    private static readonly string[] DefaultCriteria = ["ContainerSize", "CellSize", "ItemType", "Weight", "Value"];
+    internal static readonly string[] DefaultCriteria = ["ContainerSize", "CellSize", "ItemType", "Weight", "Value"];
     private static readonly JsonSerializerOptions Formatting = new() { WriteIndented = true };
 
     private byte[]? lastRead;
+    internal byte[]? Original => lastRead;
+    internal string FilePath => path;
     public string[] Criteria { get; private set; } = DefaultCriteria;
     public List<ItemType> Types { get; private set; } = [.. ItemTypes.DefaultOrder];
 
-    public void Load(Action<string> info, Action<string> warn)
+    public SortConfiguration ReadSnapshot(Action<string> warn)
+    {
+        var snapshot = new SortConfiguration(path);
+        snapshot.Read(_ => { }, warn, false);
+        return snapshot;
+    }
+
+    public void Load(Action<string> info, Action<string> warn) => Read(info, warn, true);
+
+    private void Read(Action<string> info, Action<string> warn, bool persist)
     {
         try
         {
             if (!File.Exists(path))
             {
+                if (!persist) return;
                 var defaults = JsonSerializer.SerializeToUtf8Bytes(new
                 {
                     sortOrder = DefaultCriteria,
@@ -65,7 +77,7 @@ internal sealed class SortConfiguration(string path)
             Criteria = criteria;
             Types = types;
             info($"Loaded sorting configuration from {path}.");
-            if (names.Count == previousCount)
+            if (!persist || names.Count == previousCount)
                 return;
 
             root["itemTypeOrder"] = JsonSerializer.SerializeToNode(names);
@@ -76,6 +88,7 @@ internal sealed class SortConfiguration(string path)
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or ArgumentException)
         {
+            if (!persist) throw;
             warn($"Could not load or upgrade {path}. Using the in-memory sort order. {ex.Message}");
         }
     }

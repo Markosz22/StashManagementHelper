@@ -9,6 +9,17 @@
     <Compile Include="../../SortingStrategy/ItemTypes.Order.cs" />
     <Compile Include="../../SortingStrategy/SortConfiguration.cs" />
     <Compile Include="../../SortingStrategy/SortKey.cs" />
+    <Compile Include="../../SortingStrategy/SortOptions.cs" />
+    <Compile Include="../../SortingStrategy/SortEnum.cs" />
+    <Compile Include="../../Editor/Rules.cs" />
+    <Compile Include="../../Editor/ScrollRange.cs" />
+    <Compile Include="../../Editor/RuleFiles.cs" />
+    <Compile Include="../../Editor/ConfigSync.cs" />
+    <Compile Include="../../Editor/RowDrag.cs" />
+    <PackageReference Include="BepInEx.Core" Version="6.0.0-be.106" />
+    <Compile Include="../../Preview/Simulation.cs" />
+    <Compile Include="../../Preview/PreviewSource.cs" />
+    <Compile Include="../../Preview/PreviewPrices.cs" />
     <!-- Use the compiler shipped with the SDK. No game assemblies are loaded at runtime. -->
     <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.dll" />
     <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />

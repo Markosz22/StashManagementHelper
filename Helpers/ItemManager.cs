@@ -28,23 +28,24 @@ public static class ItemManager
         {
             foreach (var item in grid.Items.ToList())
             {
-                if (!IsFreeToManipulate(item)) continue;
-                if (!ItemManipulator.CanFold(item, out var foldable) || foldable?.Folded == true) continue;
-
-                if (FoldablesCompatibility.IsFoldablesInstalled
-                    && Settings.FoldItemsWithContents != null
-                    && !Settings.FoldItemsWithContents.Value
-                    && item is CompoundItem compound
-                    && compound.Grids?.Any(g => g.Items.Any()) == true)
-                {
-                    continue;
-                }
+                if (!IsFreeToManipulate(item) || !TryGetFoldCandidate(item, out var foldable)) continue;
 
                 Logger.LogDebug($"Folding {item}");
 
                 TryExecuteOperation(inventoryController, ItemManipulator.Fold(foldable, true, simulate));
             }
         }
+    }
+
+    internal static bool TryGetFoldCandidate(Item item, out FoldableComponent foldable)
+    {
+        if (!ItemManipulator.CanFold(item, out foldable) || foldable == null || foldable.Folded)
+            return false;
+        return !(FoldablesCompatibility.IsFoldablesInstalled
+            && Settings.FoldItemsWithContents != null
+            && !Settings.FoldItemsWithContents.Value
+            && item is CompoundItem compound
+            && compound.Grids?.Any(g => g.Items.Any()) == true);
     }
 
     /// <summary>

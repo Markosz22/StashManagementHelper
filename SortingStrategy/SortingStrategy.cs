@@ -31,8 +31,28 @@ public static class SortingStrategy
             return source;
         }
 
+        var criteria = ActiveCriteria(Config);
+        if (criteria.Count == 0) return source;
+
+        if (criteria.Exists(c => c.Type == "Value"))
+            TraderExtensions.RefreshSupplyData();
+        var keyFor = KeyReader(Config, criteria);
+        var keyed = new (Item Item, SortKey Key)[source.Count];
+        for (var i = 0; i < source.Count; i++)
+        {
+            var item = source[i];
+            keyed[i] = (item, keyFor(item));
+        }
+
+        return [.. SortKey.Order(keyed, criteria)];
+    }
+
+    internal static SortConfiguration ReadSnapshot() => Config.ReadSnapshot(ItemManager.Logger.LogWarning);
+
+    internal static List<(string Type, bool Descending)> ActiveCriteria(SortConfiguration config)
+    {
         var criteria = new List<(string Type, bool Descending)>();
-        foreach (var type in Config.Criteria)
+        foreach (var type in config.Criteria)
         {
             var option = Settings.GetSortOption(type);
             if (!option.HasFlag(SortOptions.Enabled))
@@ -43,41 +63,28 @@ public static class SortingStrategy
             criteria.Add((type, option.HasFlag(SortOptions.Descending)));
         }
 
-        if (criteria.Count == 0)
-        {
-            return source;
-        }
-
-        var needValue = criteria.Exists(c => c.Type == "Value");
-        List<(Trader Trader, SupplyData Supply)> traders = null;
-        if (needValue)
-        {
-            TraderExtensions.RefreshSupplyData();
-            traders = SnapshotTraders();
-        }
-
-        var keyed = new (Item Item, SortKey Key)[source.Count];
-        for (var i = 0; i < source.Count; i++)
-        {
-            var item = source[i];
-            keyed[i] = (item, CreateSortKey(item, traders));
-        }
-
-        return [.. SortKey.Order(keyed, criteria)];
+        return criteria;
     }
 
-    private static SortKey CreateSortKey(Item item, List<(Trader Trader, SupplyData Supply)> traders)
+    internal static System.Func<Item, SortKey> KeyReader(SortConfiguration config, List<(string Type, bool Descending)> criteria,
+        bool? countCrates = null)
+    {
+        var traders = criteria.Exists(c => c.Type == "Value") ? SnapshotTraders() : null;
+        return item => CreateSortKey(item, config, traders, countCrates ?? Settings.CountSingleUseCapacity.Value);
+    }
+
+    private static SortKey CreateSortKey(Item item, SortConfiguration config, List<(Trader Trader, SupplyData Supply)> traders, bool countCrates)
     {
         var size = item.CalculateCellSize();
         return new SortKey(
-            GetContainerSize(item),
-            GetItemType(item),
+            GetContainerSize(item, countCrates),
+            GetItemType(item, config),
             size.X * size.Y,
             item.TotalWeight,
             traders != null ? GetItemValue(item, traders) : 0d);
     }
 
-    private static int GetItemType(Item item)
+    private static int GetItemType(Item item, SortConfiguration config)
     {
         foreach (var (type, matches) in ItemTypes.Matchers)
         {
@@ -86,7 +93,7 @@ public static class SortingStrategy
                 continue;
             }
 
-            var index = Config.Types.IndexOf(type);
+            var index = config.Types.IndexOf(type);
             if (index < 0)
             {
                 ItemManager.Logger.LogDebug($"Item type {type} is not in the sort order list: {item.GetType().Name}");
@@ -100,10 +107,16 @@ public static class SortingStrategy
         return -1;
     }
 
-    private static float GetContainerSize(Item item)
+    private static float GetContainerSize(Item item, bool countCrates)
     {
         var attr = item.Attributes.FirstOrDefault(y => y.Id.Equals(EItemAttributeId.ContainerSize));
-        return SortKey.Capacity(attr?.Base?.Invoke(), item is SingleUseContainer, Settings.CountSingleUseCapacity.Value);
+        return SortKey.Capacity(attr?.Base?.Invoke(), item is SingleUseContainer, countCrates);
+    }
+
+    internal static Func<Item, double> PriceReader()
+    {
+        var traders = SnapshotTraders();
+        return traders.Count == 0 ? null : item => GetItemValue(item, traders);
     }
 
     private static List<(Trader Trader, SupplyData Supply)> SnapshotTraders()

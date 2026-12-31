@@ -103,23 +103,25 @@ public static class Settings
 
         // Sorting strategy
         ContainerSize = config.Bind(SortingStrategySection, "Sort by container size", SortOptions.Enabled | SortOptions.Descending,
-            new ConfigDescription("Sort by container size", null, new ConfigurationManagerAttributes { Order = 51 }));
+            new ConfigDescription("Edit priority, directions and categories. Saving does not move inventory.", null,
+                new ConfigurationManagerAttributes { Order = 51, DispName = "Sorting rules", HideDefaultButton = true,
+                    CustomDrawer = Editor.RuleWindow.DrawLauncher }));
 
         CountSingleUseCapacity = config.Bind(SortingStrategySection, "Count storage space in single-use containers", false,
             new ConfigDescription("When sorting by container size, include the capacity EFT reports for gifts and sealed crates. " +
-                "This does not change their physical size.", null, new ConfigurationManagerAttributes { Order = 50 }));
+                "This does not change their physical size.", null, new ConfigurationManagerAttributes { Browsable = false }));
 
         CellSize = config.Bind(SortingStrategySection, "Sort by item size", SortOptions.Enabled | SortOptions.Descending,
-            new ConfigDescription("Sort by item size", null, new ConfigurationManagerAttributes { Order = 49 }));
+            new ConfigDescription("Sort by item size", null, new ConfigurationManagerAttributes { Browsable = false }));
 
         ItemType = config.Bind(SortingStrategySection, "Sort by item type", SortOptions.None,
-            new ConfigDescription("Sort by item type", null, new ConfigurationManagerAttributes { Order = 48 }));
+            new ConfigDescription("Sort by item type", null, new ConfigurationManagerAttributes { Browsable = false }));
 
         Weight = config.Bind(SortingStrategySection, "Sort by item weight", SortOptions.None,
-            new ConfigDescription("Sort by item weight", null, new ConfigurationManagerAttributes { Order = 47 }));
+            new ConfigDescription("Sort by item weight", null, new ConfigurationManagerAttributes { Browsable = false }));
 
         TraderValue = config.Bind(SortingStrategySection, "Sort by item trader value", SortOptions.None,
-            new ConfigDescription("Sort by trader value", null, new ConfigurationManagerAttributes { Order = 45 }));
+            new ConfigDescription("Sort by trader value", null, new ConfigurationManagerAttributes { Browsable = false }));
     }
 
     public static SortOptions GetSortOption(string typeName)

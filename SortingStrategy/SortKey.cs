@@ -33,7 +33,7 @@ internal readonly struct SortKey
         for (var i = 0; i < criteria.Count; i++)
         {
             var (type, descending) = criteria[i];
-            ordered = ApplyCriterion(ordered, type, descending, isPrimary: i == 0);
+            ordered = Apply(ordered, x => x.Key.Metric(type, descending), descending, isPrimary: i == 0);
         }
 
         return ordered.Select(x => x.Item);
@@ -55,20 +55,21 @@ internal readonly struct SortKey
         return descending ? ordered.ThenByDescending(selector) : ordered.ThenBy(selector);
     }
 
-    private static IOrderedEnumerable<(T Item, SortKey Key)> ApplyCriterion<T>(
-        IEnumerable<(T Item, SortKey Key)> source,
-        string sortType,
-        bool descending,
-        bool isPrimary)
+    // Every current int and float key is represented exactly by a double.
+    private double Metric(string type, bool descending) => type switch
     {
-        return sortType switch
-        {
-            "ContainerSize" => Apply(source, x => x.Key.ContainerSize, descending, isPrimary),
-            "ItemType" => Apply(source, x => x.Key.TypeRank(descending), descending, isPrimary),
-            "CellSize" => Apply(source, x => x.Key.CellSize, descending, isPrimary),
-            "Weight" => Apply(source, x => x.Key.Weight, descending, isPrimary),
-            "Value" => Apply(source, x => x.Key.Value, descending, isPrimary),
-            _ => Apply(source, _ => 0, descending, isPrimary),
-        };
+        "ContainerSize" => ContainerSize,
+        "ItemType" => TypeRank(descending),
+        "CellSize" => CellSize,
+        "Weight" => Weight,
+        "Value" => Value,
+        _ => 0
+    };
+
+    public string DecidingRule(SortKey other, List<(string Type, bool Descending)> criteria)
+    {
+        foreach (var (type, descending) in criteria)
+            if (!Metric(type, descending).Equals(other.Metric(type, descending))) return type;
+        return "Tie";
     }
 }

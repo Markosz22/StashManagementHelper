@@ -18,11 +18,14 @@ public class Plugin : BasePlugin
         FoldablesCompatibility.Initialize(Log);
 
         Settings.BindSettings(Config);
+        Editor.EditorSession.Initialize(Config);
+        AddComponent<Editor.EditorDriver>();
 
         new FindFreeSpacePatch().Enable();
         new ItemListSortPatch().Enable();
         new SortPatch().Enable();
         new GridSortPanelContextPatch().Enable();
+        new EditorInputPatch().Enable();
 
         Log.LogInfo($"Plugin {PluginInfo.PLUGIN_GUID} is loaded!");
     }

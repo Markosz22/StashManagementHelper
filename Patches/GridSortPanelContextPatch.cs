@@ -188,6 +188,8 @@ namespace StashManagementHelper.Patches
                 return;
             }
 
+            if (localPos.y - canvasRt.rect.yMin < 180) menuRt.pivot = Vector2.zero;
+            localPos.x = Mathf.Min(localPos.x, canvasRt.rect.xMax - 215);
             menuRt.anchoredPosition = localPos;
 
             var bg = _customMenu.GetComponent<Image>();
@@ -204,10 +206,34 @@ namespace StashManagementHelper.Patches
             fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
+            CreateToolButton("Edit sorting rules", () => Editor.RuleWindow.Open(false, _sortPanel._item));
             CreateMenuButton("Sort by Trader Value", () => { SwapFlags("Value"); DestroyCustomMenu(); });
             CreateMenuButton("Sort by Item Weight", () => { SwapFlags("Weight"); DestroyCustomMenu(); });
 
             _customMenu.SetActive(true);
+        }
+
+        // Never clone a live Sort button for read-only actions, even if its listeners look removable.
+        private static void CreateToolButton(string caption, Action action)
+        {
+            var obj = new GameObject(caption);
+            obj.AddComponent<RectTransform>();
+            obj.transform.SetParent(_customMenu.transform, false);
+            obj.layer = 5;
+            var background = obj.AddComponent<Image>();
+            background.color = new Color(0.13f, 0.22f, 0.26f, 1f);
+            var button = obj.AddComponent<Button>();
+            button.targetGraphic = background;
+            button.onClick.AddListener(() =>
+            {
+                DestroyCustomMenu();
+                if (_sortPanel != null && !_sortPanel._inProgress)
+                    action();
+            });
+            var layout = obj.AddComponent<LayoutElement>();
+            layout.preferredWidth = 200;
+            layout.preferredHeight = 30;
+            AddTextToButton(obj, caption);
         }
 
         /// <summary>
