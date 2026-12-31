@@ -35,7 +35,9 @@ Already installed? Replace the old DLL in the same folder and keep your settings
 
 ## Preview your sort
 
-![Sorting rules editor with priority, category order and a sample stash](docs/sorting-rules.png)
+![Stash preview with container size first and item size second](docs/sorting-rules1.jpg)
+
+![Item type first, with item size breaking the tie between the SVDS and SR-2M](docs/sorting-rules2.jpg)
 
 - **My stash** uses a snapshot of your items. **Sample** uses illustrative sizes, weights and prices and works when your stash is unavailable.
 - Click an item to select its category. Choose **Compare**, then click a second item to see which rule decides their order. The numbers show placement order. Smaller items can fill gaps above items placed earlier.
