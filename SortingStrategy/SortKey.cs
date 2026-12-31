@@ -24,6 +24,15 @@ internal readonly struct SortKey
     // Reverse the known ranks only. An unknown stays last within ties on earlier criteria.
     private int TypeRank(bool descending) => ItemType < 0 && !descending ? int.MaxValue : ItemType;
 
+    public static float GridCapacity(IEnumerable<(int Width, int Height)> grids)
+    {
+        int slots = 0;
+        foreach (var (width, height) in grids)
+            if (width > 0 && height > 0)
+                slots += width * height;
+        return slots > 0 ? slots : -1f;
+    }
+
     public static float Capacity(float? reported, bool singleUse, bool countSingleUse)
         => singleUse && !countSingleUse ? -1f : reported ?? -1f;
 

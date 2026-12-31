@@ -340,6 +340,22 @@ internal static class RegressionTests
         Expect("unknown, ammo, gift, large unknown", ("Value", false));
         Expect("unknown, ammo, gift, large unknown");
 
+        var junk = new SortKey(SortKey.GridCapacity([(14, 14)]), 26, 16, 15, 0);
+        var ammo = new SortKey(SortKey.GridCapacity([]), 0, 1, 1, 0);
+        Check(junk.ContainerSize == 196 && ammo.ContainerSize == -1, "Junk box and ammo must differ in capacity.");
+        items =
+        [
+            ("ammo", ammo),
+            ("junk", junk),
+            ("ammo case", new(SortKey.GridCapacity([(7, 7)]), 26, 4, 0, 0)),
+            ("pack", new(SortKey.GridCapacity([(4, 5)]), 24, 20, 0, 0)),
+            ("rig", new(SortKey.GridCapacity([(2, 2), (1, 2), (0, 0)]), 7, 9, 0, 0))
+        ];
+        Expect("junk, ammo case, pack, rig, ammo", ("ContainerSize", true));
+        Expect("ammo, rig, pack, ammo case, junk", ("ContainerSize", false));
+        Check(junk.DecidingRule(ammo, [("ContainerSize", true), ("ItemType", false)]) == "ContainerSize",
+            "The inspector incorrectly used category to decide Junk box vs ammo.");
+
         items =
         [
             ("crate", new(SortKey.Capacity(288, true, false), 1, 15, 0, 0)),
