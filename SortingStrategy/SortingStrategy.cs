@@ -109,8 +109,13 @@ public static class SortingStrategy
 
     private static float GetContainerSize(Item item, bool countCrates)
     {
-        var attr = item.Attributes.FirstOrDefault(y => y.Id.Equals(EItemAttributeId.ContainerSize));
-        return SortKey.Capacity(attr?.Base?.Invoke(), item is SingleUseContainer, countCrates);
+        // Attribute IDs are IL2CPP enum wrappers. Comparing them to a boxed
+        // managed enum silently misses ContainerSize. Read the actual grids.
+        if (item is not CompoundItem compound || compound.Grids is not { Length: > 0 } grids)
+            return -1f;
+
+        var slots = SortKey.GridCapacity(grids.Select(g => g == null ? default : (g.GridWidth, g.GridHeight)));
+        return SortKey.Capacity(slots, item is SingleUseContainer, countCrates);
     }
 
     internal static Func<Item, double> PriceReader()

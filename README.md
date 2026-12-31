@@ -6,7 +6,7 @@
 
 Group ammo, weapons and meds, put your most valuable loot first, or leave empty rows for your next raid. Stash Management Helper can fold weapons, merge stacks and rotate items whenever you sort.
 
-**Compatibility** · Version 0.5.0 targets SPT 5.0.
+**Compatibility** · Version 0.5.1 targets SPT 5.0.
 
 **[Foldables](https://github.com/ozen-m/SPT-Foldables) supported** · Sorting in 0.4.1 was tested with Foldables 2.0.1 on SPT 5.0.1. With Foldables installed, Stash Management Helper can also fold eligible backpacks and rigs during sorting. Containers with items inside stay unfolded by default.
 
@@ -70,7 +70,7 @@ Choose **Default EFT sorting** to keep the game’s item order while using gener
 
 | Custom criterion | JSON name | What it compares | Default |
 | --- | --- | --- | --- |
-| Sort by container size | `ContainerSize` | Internal storage capacity reported by EFT | Largest first |
+| Sort by container size | `ContainerSize` | Total slots across all internal storage grids, including occupied slots | Largest first |
 | Sort by item size | `CellSize` | Stash cells occupied (width × height) | Largest first |
 | Sort by item type | `ItemType` | Position in your category list | Off |
 | Sort by item weight | `Weight` | Total weight, including contents | Off |
