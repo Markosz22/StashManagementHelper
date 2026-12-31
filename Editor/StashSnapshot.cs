@@ -17,7 +17,17 @@ internal sealed class StashSnapshot
     private readonly Grid grid;
     private readonly Dictionary<string, Item> items;
     private readonly Dictionary<string, ItemIcon> icons = new();
-    public readonly PreviewSource Source;
+    private readonly PreviewPrices prices;
+    public PreviewSource Source { get; private set; }
+
+    public PreviewSource ForRules(Rules rules) => Source = prices.ForRules(Source, rules);
+
+    public double? InspectPrice(Piece piece)
+    {
+        if (Source.PricesAvailable) return piece.Key.Value;
+        var original = Source.Items.First(p => p.Id == piece.Id);
+        return prices.Price(piece.Id) * piece.Count / original.Count;
+    }
 
     public static StashSnapshot Read(CompoundItem context)
     {
@@ -36,19 +46,18 @@ internal sealed class StashSnapshot
         this.grid = grid;
         var config = Engine.ReadSnapshot();
         var timer = System.Diagnostics.Stopwatch.StartNew();
-        var priced = TraderExtensions.Traders.Any();
-        Piece[] pieces;
-        try
-        {
-            pieces = StashCapture.Capture(grid, Engine.KeyReader(config, priced ? [("Value", true)] : [], true), config);
-        }
-        catch (Exception e) when (priced)
-        {
-            ItemManager.Logger.LogWarning("[Editor] Retrying without cached prices: " + e.Message);
-            priced = false;
-            pieces = StashCapture.Capture(grid, Engine.KeyReader(config, [], true), config);
-        }
+        var pieces = StashCapture.Capture(grid, Engine.KeyReader(config, [], true), config);
         items = grid.Items.ToDictionary(i => i.Id);
+        var reader = new Lazy<Func<Item, double>>(Engine.PriceReader);
+        prices = new PreviewPrices(id =>
+        {
+            try { return reader.Value?.Invoke(items[id]); }
+            catch (Exception e)
+            {
+                ItemManager.Logger.LogWarning("[Editor] Price unavailable: " + e.Message);
+                return null;
+            }
+        });
         for (int i = 0; i < pieces.Length; i++)
         {
             var item = items[pieces[i].Id];
@@ -62,8 +71,8 @@ internal sealed class StashSnapshot
             pieces[i] = pieces[i] with { Name = name };
         }
         Source = new(StashCapture.Options(grid), pieces, config.Types.ToArray(), StashCapture.ReadNativeOrder(grid, pieces),
-            StashCapture.StackBeforeSort(), Settings.MergeItems.Value, priced);
-        ItemManager.Logger.LogInfo($"[Editor] Captured {pieces.Length} items in {timer.ElapsedMilliseconds} ms. Cached traders: {priced}.");
+            StashCapture.StackBeforeSort(), Settings.MergeItems.Value, false);
+        ItemManager.Logger.LogInfo($"[Editor] Captured {pieces.Length} items in {timer.ElapsedMilliseconds} ms.");
     }
 
     public bool Changed()

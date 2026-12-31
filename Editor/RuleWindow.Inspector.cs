@@ -54,7 +54,8 @@ internal static partial class RuleWindow
             if (item.Count > 1) values.Add(type >= 0 && Current.Categories[type] == SortingStrategy.ItemTypes.ItemType.Ammo ?
                 $"{item.Count} rounds" : $"×{item.Count}");
             if (item.Key.Weight > 0) values.Add($"{item.Key.Weight:0.##} kg");
-            if (source.PricesAvailable && item.Key.Value > 0) values.Add(Metric(item,"Value"));
+            var price = IsLive ? live.InspectPrice(item) : item.Key.Value;
+            if (price > 0) values.Add($"{price:N0} RUB");
             if (item.Fixed) values.Add("Fixed");
             if (item.Position == null) values.Add("No space");
             if (chosen != null && chosen != item.Id) values.Add("Merged");

@@ -12,6 +12,8 @@ internal sealed class EditorSession
     private readonly RuleFiles files;
     private readonly Rules originalFlags;
     private static ConfigFile Config => Settings.SortingStrategy.ConfigFile;
+    private static ConfigSync sync;
+    internal static void Initialize(ConfigFile config) => sync = new ConfigSync(config);
     public Draft Draft { get; }
 
     private static ConfigEntry<SortOptions> Entry(string id) => id switch
@@ -35,6 +37,7 @@ internal sealed class EditorSession
     {
         var snapshot = Engine.ReadSnapshot();
         files = new RuleFiles(snapshot, Config.ConfigFilePath);
+        sync.Refresh(files.ConfigBytes);
         originalFlags = Raw();
         Draft = new Draft(Read(snapshot));
     }
@@ -56,6 +59,7 @@ internal sealed class EditorSession
         {
             Config.SaveOnConfigSet = false;
             files.Commit(Draft.Current, () => { Apply(Draft.Current); Config.Save(); }, () => Apply(originalFlags));
+            Initialize(Config);
         }
         finally { Config.SaveOnConfigSet = auto; }
     }

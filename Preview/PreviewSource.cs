@@ -14,6 +14,10 @@ internal sealed record PreviewSource(Layout Layout, Piece[] Items, Category[] Ty
 {
     internal Category? CategoryOf(Piece item) => item.Key.ItemType < 0 ? null : Types[item.Key.ItemType];
 
+    // A background retry may change stash availability, never the user's sample selection.
+    internal static PreviewSource AfterRefresh(PreviewSource? current, PreviewSource sample, PreviewSource? stash)
+        => ReferenceEquals(current, sample) ? sample : stash ?? sample;
+
     internal PreviewResult Evaluate(Rules rules)
     {
         // The visible order already incorporates legacy descending category settings.

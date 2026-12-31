@@ -12,8 +12,8 @@ namespace StashManagementHelper.Editor;
 // Created from a read-only JSON snapshot and the corresponding BepInEx file.
 internal sealed class RuleFiles(SortConfiguration snapshot, string configPath)
 {
-    private readonly byte[]? configBytes = Read(configPath);
-    private static byte[]? Read(string path) => File.Exists(path) ? File.ReadAllBytes(path) : null;
+    internal readonly byte[]? ConfigBytes = Read(configPath);
+    internal static byte[]? Read(string path) => File.Exists(path) ? File.ReadAllBytes(path) : null;
 
     private byte[] Serialize(Rules rules)
     {
@@ -54,31 +54,50 @@ internal sealed class RuleFiles(SortConfiguration snapshot, string configPath)
         finally { File.Delete(tmp); }
     }
 
+    // Keep each previous generation until the entire nested write succeeds.
+    private static void WithBackup(string path, byte[]? original, Action write)
+    {
+        var backup = path + ".editor.bak";
+        var previous = Read(backup);
+        if (original == null && previous == null) { write(); return; }
+        Replace(backup, original);
+        try { write(); }
+        catch
+        {
+            Replace(backup, previous);
+            throw;
+        }
+    }
+
     public void Commit(Rules rules, Action saveConfig, Action restoreMemory)
     {
         var path = snapshot.FilePath;
         var json = Serialize(rules);
         Check(path, snapshot.Original);
-        Check(configPath, configBytes);
-        if (snapshot.Original != null) Replace(path + ".editor.bak", snapshot.Original);
-        if (configBytes != null) Replace(configPath + ".editor.bak", configBytes);
-        Check(path, snapshot.Original);
-        Check(configPath, configBytes);
-        // Keep the original JSON in place until the BepInEx write succeeds.
-        try
+        Check(configPath, ConfigBytes);
+        WithBackup(path, snapshot.Original, () => WithBackup(configPath, ConfigBytes, Save));
+
+        void Save()
         {
-            saveConfig();
             Check(path, snapshot.Original);
-            Replace(path, json);
-        }
-        catch
-        {
-            try { restoreMemory(); }
-            finally
+            Check(configPath, ConfigBytes);
+            try
             {
-                if (!Read(configPath).AsSpan().SequenceEqual(configBytes)) Replace(configPath, configBytes);
+                saveConfig();
+                Check(path, snapshot.Original);
+                Replace(path, json);
             }
-            throw;
+            catch
+            {
+                try { restoreMemory(); }
+                finally
+                {
+                    var current = Read(configPath);
+                    if ((current == null) != (ConfigBytes == null) || !current.AsSpan().SequenceEqual(ConfigBytes))
+                        Replace(configPath, ConfigBytes);
+                }
+                throw;
+            }
         }
     }
 }

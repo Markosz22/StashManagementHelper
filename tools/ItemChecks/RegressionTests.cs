@@ -25,11 +25,13 @@ internal static class RegressionTests
         Sorting();
         Preview();
         InteractivePreview();
+        PointerAndPrices();
         var directory = Directory.CreateTempSubdirectory("ItemChecks-");
         try
         {
             Configuration(directory.FullName);
             Editing(directory.FullName);
+            ExternalSettings(directory.FullName);
             BackpackPriority(directory.FullName);
         }
         finally
@@ -37,6 +39,70 @@ internal static class RegressionTests
             directory.Delete(recursive: true);
         }
         Console.WriteLine("Passed coverage, sorting, preview, configuration and editor regression tests.");
+    }
+
+    private static void PointerAndPrices()
+    {
+        foreach (var y in new[] { 3, 567 })
+        {
+            var drag = new RowDrag(20, y);
+            Check(!drag.Started(20, y) && !drag.Started(22, y + 2), "Click or jitter started edge scrolling.");
+            Check(drag.Started(20, y + 6) && drag.Started(20, y), "Real drag did not stay active.");
+        }
+
+        var source = PreviewSource.Sample(false, true, 0) with { PricesAvailable = false };
+        var sample = PreviewSource.Sample(false, true, 0);
+        Check(ReferenceEquals(PreviewSource.AfterRefresh(sample, sample, null), sample) &&
+            ReferenceEquals(PreviewSource.AfterRefresh(sample, sample, source), sample),
+            "Stash retry replaced the active sample during comparison.");
+        Check(ReferenceEquals(PreviewSource.AfterRefresh(null, sample, source), source) &&
+            ReferenceEquals(PreviewSource.AfterRefresh(source, sample, null), sample),
+            "Initial stash or fallback selection failed.");
+        int calls = 0;
+        var prices = new PreviewPrices(id => { calls++; return id == source.Items[0].Id ? 500 : 100; });
+        var rules = Rules.Defaults;
+        var byValue = rules with { Priority = [new("Value", SortOptions.Enabled | SortOptions.Descending)] };
+        Check(ReferenceEquals(prices.ForRules(source, rules), source) && calls == 0, "Default preview fetched prices.");
+        Check(prices.Price(source.Items[0].Id) == 500 && prices.Price(source.Items[0].Id) == 500 && calls == 1,
+            "Inspector did not cache the requested item.");
+        var priced = prices.ForRules(source, byValue);
+        Check(priced.PricesAvailable && priced.Evaluate(byValue).After!.Items[0].Id == source.Items[0].Id &&
+            calls == source.Items.Length, "Trader sort did not reuse the inspector price.");
+        Check(ReferenceEquals(prices.ForRules(prices.ForRules(priced, rules), byValue), priced) &&
+            calls == source.Items.Length, "Toggling value repriced the same stash.");
+        var missing = new PreviewPrices(id => id == source.Items[1].Id ? null : 100);
+        Check(ReferenceEquals(missing.ForRules(source, byValue), source), "Partial prices leaked into ranking.");
+    }
+
+    private static void ExternalSettings(string dir)
+    {
+        var cfg = Path.Combine(dir, "external.cfg");
+        var config = new BepInEx.Configuration.ConfigFile(cfg, false);
+        var fold = config.Bind("Options", "Fold items", true, "Unrelated option");
+        var weight = config.Bind("Rules", "Weight", false, "Editor option");
+        config.Save();
+        var sync = new ConfigSync(config);
+        var snapshot = new SortConfiguration(Path.Combine(dir, "external.json")).ReadSnapshot(_ => {});
+        var files = new RuleFiles(snapshot, cfg);
+        var external = File.ReadAllText(cfg).Replace("Fold items = true", "Fold items = false");
+        File.WriteAllText(cfg, external);
+        try
+        {
+            files.Commit(Rules.Defaults, config.Save, () => {});
+            throw new Exception("Stale session accepted an external edit.");
+        }
+        catch (IOException) { }
+        var reopened = new RuleFiles(snapshot, cfg);
+        sync.Refresh(reopened.ConfigBytes);
+        Check(!fold.Value && config.SaveOnConfigSet && File.ReadAllText(cfg) == external,
+            "Reopen did not load external values without writing.");
+        config.SaveOnConfigSet = false;
+        weight.Value = true;
+        sync.Refresh(reopened.ConfigBytes);
+        Check(weight.Value, "Reopen discarded unsaved manager settings.");
+        reopened.Commit(Rules.Defaults, config.Save, () => {});
+        var saved = File.ReadAllText(cfg);
+        Check(saved.Contains("Fold items = false") && saved.Contains("Weight = true"), "Save reverted an unrelated setting.");
     }
 
     private static void InteractivePreview()
@@ -163,6 +229,28 @@ internal static class RegressionTests
             draft.Undo();
             Check(File.ReadAllText(path) == json && File.ReadAllText(cfg) == "original", "Draft leaked to disk.");
             var files = new RuleFiles(snapshot, cfg);
+            var oldJson = path + ".editor.bak";
+            var oldCfg = cfg + ".editor.bak";
+            File.WriteAllText(oldJson, "previous JSON");
+            File.WriteAllText(oldCfg, "previous config");
+            void CheckBackups() => Check(File.ReadAllText(oldJson) == "previous JSON" &&
+                File.ReadAllText(oldCfg) == "previous config", "Failed save overwrote the previous backup pair.");
+            // Block only the second backup. The first must roll back before any live write.
+            File.SetAttributes(oldCfg, FileAttributes.ReadOnly);
+            try
+            {
+                if (OperatingSystem.IsWindows())
+                {
+                    try
+                    {
+                        files.Commit(edited, () => throw new Exception("Wrote settings after a backup failure."), () => {});
+                        throw new Exception("Replaced a read-only backup.");
+                    }
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                    CheckBackups();
+                }
+            }
+            finally { File.SetAttributes(oldCfg, FileAttributes.Normal); }
             var restored = false;
             try
             {
@@ -172,6 +260,7 @@ internal static class RegressionTests
             catch (IOException e) when (e.Message == "test") { }
             Check(restored && File.ReadAllText(cfg) == "original" && File.ReadAllText(path) == json,
                 "Failed save should restore both settings and disk.");
+            CheckBackups();
             File.WriteAllText(cfg, "external");
             try { files.Commit(edited, () => {}, () => {}); throw new Exception("Stale settings overwritten."); }
             catch (IOException) { }
@@ -188,6 +277,7 @@ internal static class RegressionTests
             catch (IOException) { }
             Check(File.ReadAllText(path) == "concurrent edit" && File.ReadAllText(cfg) == "original",
                 "Concurrent JSON edit lost or BepInEx change was not rolled back.");
+            CheckBackups();
             File.WriteAllText(path, json);
             files.Commit(edited, () => {}, () => {});
             var reopened = Rules.Read(snapshot.ReadSnapshot(_ => {}), edited.Mode,

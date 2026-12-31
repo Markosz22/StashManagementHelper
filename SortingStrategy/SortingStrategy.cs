@@ -113,6 +113,12 @@ public static class SortingStrategy
         return SortKey.Capacity(attr?.Base?.Invoke(), item is SingleUseContainer, countCrates);
     }
 
+    internal static Func<Item, double> PriceReader()
+    {
+        var traders = SnapshotTraders();
+        return traders.Count == 0 ? null : item => GetItemValue(item, traders);
+    }
+
     private static List<(Trader Trader, SupplyData Supply)> SnapshotTraders()
     {
         var snapshot = new List<(Trader Trader, SupplyData Supply)>();

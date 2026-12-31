@@ -18,6 +18,7 @@ public class Plugin : BasePlugin
         FoldablesCompatibility.Initialize(Log);
 
         Settings.BindSettings(Config);
+        Editor.EditorSession.Initialize(Config);
         AddComponent<Editor.EditorDriver>();
 
         new FindFreeSpacePatch().Enable();

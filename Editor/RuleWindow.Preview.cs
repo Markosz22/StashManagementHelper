@@ -65,7 +65,7 @@ internal static partial class RuleWindow
 
     private static void Refresh()
     {
-        var viewingSample = source != null && !IsLive;
+        var hadStash = live != null;
         Remember();
         try { live = StashSnapshot.Read(previewContext); }
         catch (Exception ex)
@@ -74,14 +74,14 @@ internal static partial class RuleWindow
             ItemManager.Logger.LogWarning("[Editor] Stash capture failed. Using sample. " + ex);
         }
         nextCheck = Time.unscaledTime + 5;
-        source = null;
-        SwitchSource(viewingSample || live == null ? sample : live.Source);
+        if (hadStash != (live != null)) redraw = true;
+        SwitchSource(PreviewSource.AfterRefresh(source, sample, live?.Source), remembered: true);
     }
 
-    private static void SwitchSource(PreviewSource next)
+    private static void SwitchSource(PreviewSource next, bool remembered = false)
     {
         if (next == null || ReferenceEquals(source,next)) return;
-        Remember();
+        if (!remembered) Remember();
         source = next;
         var mark = IsLive ? stashMark : sampleMark;
         chosen = source.Items.Any(p=>p.Id==mark.Primary) ? mark.Primary : null;
@@ -102,6 +102,7 @@ internal static partial class RuleWindow
         try
         {
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (IsLive) source = live.ForRules(Current);
             result = source.Evaluate(Current);
             var elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(start);
             ItemManager.Logger.LogDebug($"[Editor] Evaluated {source.Items.Length} items in {elapsed.TotalMilliseconds:F2} ms.");

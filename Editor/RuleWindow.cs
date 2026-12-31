@@ -35,6 +35,7 @@ internal static partial class RuleWindow
     private static CursorLockMode previousLock;
     private static int Count => categories ? Current.Categories.Length : Current.Priority.Length;
     private static Rect priorityArea, categoryArea;
+    private static RowDrag rowDrag;
 
     public static void DrawLauncher(ConfigEntryBase entry)
     {
@@ -249,11 +250,23 @@ internal static partial class RuleWindow
                 var index = (int)((mouse.y - area.y) / (overCategories ? CategoryHeight : PriorityHeight));
                 Select(overCategories, index + (overCategories ? offset : 0));
                 drag = target = selected;
+                rowDrag = new RowDrag(mouse.x, mouse.y);
             }
         }
         if (drag < 0) return;
         var bounds = categories ? categoryArea : priorityArea;
-        if (categories && Time.unscaledTime > scrollTime && bounds.Contains(mouse))
+        var held = Input.GetMouseButton(0);
+        if (!rowDrag.Started(mouse.x, mouse.y))
+        {
+            if (!held)
+            {
+                if (categories && bounds.Contains(mouse)) InspectCategory(drag);
+                drag = -1;
+                redraw = true;
+            }
+            return;
+        }
+        if (held && categories && Time.unscaledTime > scrollTime && bounds.Contains(mouse))
         {
             var step = mouse.y < bounds.y + 13 ? -1 : mouse.y > bounds.yMax - 13 ? 1 : 0;
             if (step != 0)
@@ -266,12 +279,11 @@ internal static partial class RuleWindow
         var next = Math.Clamp((int)((mouse.y - bounds.y) / (categories ? CategoryHeight : PriorityHeight)) +
             (categories ? offset : 0), 0, Count - 1);
         if (target != next) { target = next; redraw = true; }
-        if (!Input.GetMouseButton(0))
+        if (!held)
         {
             if (bounds.Contains(mouse))
             {
                 if (drag != target) Move(categories, drag, target);
-                else if (categories) InspectCategory(target);
             }
             drag = -1;
             redraw = true;
