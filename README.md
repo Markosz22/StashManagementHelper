@@ -6,11 +6,11 @@
 
 Group ammo, weapons and meds, put your most valuable loot first, or leave empty rows for your next raid. Stash Management Helper can fold weapons, merge stacks and rotate items whenever you sort.
 
-**Compatibility** · Version 0.4.1 targets SPT 5.0.
+**Compatibility** · Version 0.5.0 targets SPT 5.0.
 
-**[Foldables](https://github.com/ozen-m/SPT-Foldables) supported** · Tested with Foldables 2.0.1 on SPT 5.0.1. With Foldables installed, it can also fold eligible backpacks and rigs during sorting. Containers with items inside stay unfolded by default.
+**[Foldables](https://github.com/ozen-m/SPT-Foldables) supported** · Sorting in 0.4.1 was tested with Foldables 2.0.1 on SPT 5.0.1. With Foldables installed, Stash Management Helper can also fold eligible backpacks and rigs during sorting. Containers with items inside stay unfolded by default.
 
-[Install](#installation) · [Quick start](#quick-start) · [Sorting presets](#sorting-presets) · [Troubleshooting](#troubleshooting)
+[Install](#installation) · [Quick start](#quick-start) · [Preview](#preview-your-sort) · [Examples](#sorting-examples) · [Troubleshooting](#troubleshooting)
 
 ## Installation
 
@@ -24,12 +24,41 @@ Already installed? Replace the old DLL in the same folder and keep your settings
 
 **For a space-saving sort**, left-click the stash **Sort** button. By default, larger storage capacity comes first, then larger physical items. Folding, merging and rotation are on.
 
-**To group items by category** without editing a file, try this first.
+**To group items and put backpacks last**
 
-1. Open the BepInEx configuration manager (usually **F12**) and search for `StashManagementHelper`.
-2. Under **(1) Options**, set **Sorting strategy** to **Custom sorting strategy**.
-3. Under **(2) Custom sorting strategy**, select **Enabled** for **Sort by item type**. Clear **Enabled** for container size, item size, weight and trader value.
-4. Close the menu and left-click **Sort**. Ammo comes first in the default category list. Select **Descending** as well to reverse it.
+1. Right-click **Sort** in your stash and choose **Edit sorting rules**. You can also open **F12**, find Stash Management Helper and click **Edit sorting rules**.
+2. Select **Custom**. In **Priority**, turn **Item type** on and move it to the top. Leave **Item size** below it to sort by size within each category.
+3. In **Categories**, move **Backpacks** to the bottom using the arrow with a bar. Drag rows or use the single arrows for smaller adjustments.
+4. Check the preview and click **Save rules**. Close the editor and left-click **Sort** to move items.
+
+**The first enabled rule wins.** If **Item size** comes first, a large backpack can come before smaller items in other categories. Later rules only break ties. Moving a category never enables or promotes **Item type**.
+
+## Preview your sort
+
+![Sorting rules editor with priority, category order and a sample stash](docs/sorting-rules.png)
+
+- **My stash** uses a snapshot of your items. **Sample** uses illustrative sizes, weights and prices and works when your stash is unavailable.
+- Click an item to select its category. Choose **Compare**, then click a second item to see which rule decides their order. The numbers show placement order. Smaller items can fill gaps above items placed earlier.
+- **Estimate** flags possible differences from folding, stack transfers, trader prices or limited space. With all rules off, EFT determines the order. Under **Default EFT**, the custom preview shows what you could use by switching to **Custom**.
+- **Reverse order** flips the category list. **Flip sort direction** in F12 changes which end of the grid fills first.
+- **Undo**, **Redo** and **Reset rules** affect your draft. **Cancel** lets you discard it. Saving changes settings only. Your stash stays put until you sort.
+
+On narrower screens, switch between the **Priority** and **Categories** tabs. Scroll the preview with the wheel or drag its scrollbar.
+
+<details>
+<summary>Keyboard shortcuts</summary>
+
+| Keys | Action |
+| --- | --- |
+| Tab | Switch lists |
+| ↑ / ↓ or Home / End | Select a row |
+| Ctrl + ↑ / ↓ or Ctrl + Home / End | Move the selected row |
+| Space | Toggle a priority rule |
+| R | Change direction or reverse the category list |
+| Ctrl + Z / Y / S | Undo, redo or save |
+| Esc | Close or review unsaved changes |
+
+</details>
 
 **For a one-time sort**, right-click **Sort** while using the custom strategy. Choose **Sort by Trader Value** or **Sort by Item Weight**. Both put the highest values first. Your next normal sort uses your saved settings.
 
@@ -45,9 +74,9 @@ Choose **Default EFT sorting** to keep the game’s item order while using gener
 | Sort by item weight | `Weight` | Total weight, including contents | Off |
 | Sort by item trader value | `Value` | Best available trader offer in roubles, independent of flea prices | Off |
 
-**Enabled** sorts ascending. **Enabled + Descending** reverses that criterion. **None** and **Descending** alone both leave it off.
+Use the **On** or **Off** button beside each rule and click its direction to change the order. The first category in the list sorts first.
 
-**Count storage space in single-use containers** is off by default. Gifts and sealed crates then sort like items without storage when comparing capacity. Turn it on to count any capacity EFT reports. A 5 × 3 Wooden gear crate still occupies 15 cells either way.
+**Count crate and gift capacity** is off by default. Gifts and sealed crates then sort like items without storage when comparing capacity. Turn it on to count any capacity EFT reports. A 5 × 3 Wooden gear crate still occupies 15 cells either way.
 
 <details>
 <summary>General options, trader sorting and Foldables</summary>
@@ -67,48 +96,17 @@ You can sort a backpack or rig inside the stash without enabling **Sort containe
 
 </details>
 
-## Sorting presets
+## Sorting examples
 
-Run a custom sort once to create `BepInEx/plugins/StashManagementHelper/customSortConfig.json`. Open it in a text editor. Save your changes and sort again to reload them without restarting.
+Choose **Custom**, enable the rules shown in order and turn the others off.
 
-- `sortOrder` sets priority. The first enabled rule wins. Later rules break ties.
-- `itemTypeOrder` sets the category sequence when **Sort by item type** is enabled.
-
-For each preset, enable only the two criteria shown in F12. Replace the array after `"sortOrder":` with the one in the last column. Keep the comma between the two JSON fields.
-
-| Goal | First | Tie-breaker | `sortOrder` array |
-| --- | --- | --- | --- |
-| Pack large items first (default) | Capacity ↓ | Size ↓ | `["ContainerSize","CellSize","ItemType","Weight","Value"]` |
-| Group categories, largest items first | Type ↑ | Size ↓ | `["ItemType","CellSize","ContainerSize","Weight","Value"]` |
-| Compare trader offers | Value ↓ | Type ↑ | `["Value","ItemType","ContainerSize","CellSize","Weight"]` |
-| Find heavy gear | Weight ↓ | Type ↑ | `["Weight","ItemType","ContainerSize","CellSize","Value"]` |
-| Group items with equal storage capacity | Capacity ↓ | Type ↑ | `["ContainerSize","ItemType","CellSize","Weight","Value"]` |
-
-↑ means **Enabled**. ↓ means **Enabled + Descending**.
-
-<details>
-<summary>Copy a complete configuration with all 31 categories</summary>
-
-This example uses the **Group categories** preset. Enable item type ascending and item size descending in F12. Move names within `itemTypeOrder` to change the groups. For example, move `"SingleUseContainers"` above `"Ammo"` to put gifts and reward crates first.
-
-```json
-{
-  "sortOrder": ["ItemType", "CellSize", "ContainerSize", "Weight", "Value"],
-  "itemTypeOrder": [
-    "Ammo", "Grenades", "Magazines", "Weapons",
-    "Headgear", "HeadgearArmor", "Facecovers", "Rigs",
-    "NightAndThermalVision", "Eyewear", "Melee", "Meds",
-    "Food", "Drink", "Mods", "RepairKits", "SpecialEquipment",
-    "Barter", "Keys", "Money", "Armor", "Info", "Maps", "Posters",
-    "Backpacks", "Headsets", "Containers", "SecureContainers",
-    "SingleUseContainers", "BallisticPlates", "Armband"
-  ]
-}
-```
-
-Use the exact spelling and capitalization shown. Keep both lists free of duplicates and blank names. The plugin adds missing categories back on the next custom sort.
-
-</details>
+| Goal | First rule | Tie-breaker |
+| --- | --- | --- |
+| Pack large items first (default) | Container size, largest first | Item size, largest first |
+| Group categories | Item type | Item size, largest first |
+| Compare trader offers | Trader value, highest first | Item type |
+| Find heavy gear | Weight, heaviest first | Item type |
+| Group items with equal storage capacity | Container size, largest first | Item type |
 
 <details>
 <summary>Which category does my item belong to?</summary>
@@ -151,6 +149,10 @@ Use the exact spelling and capitalization shown. Keep both lists free of duplica
 
 ## Upgrading
 
+Keep both your BepInEx settings and `customSortConfig.json`. The editor reads your previous priorities and shows the effective category order, including any previous **Descending** setting. F12 still has the strategy selector and general options. Individual rules now live in the editor.
+
+Saving in the editor keeps the previous copy of each existing settings file beside it with the suffix `.editor.bak`. To undo a save after closing, exit the game and restore both matching backups. If another program changes a file while you edit, reopen the editor before saving.
+
 On the first custom sort after an upgrade, the plugin adds missing categories beside their default neighbors. Your existing groups keep their relative order. In 0.4.1, `SecureContainers` and `SingleUseContainers` follow `Containers`, while `Maps` and `Posters` follow `Info`.
 
 Before writing changes, the plugin saves `customSortConfig.json.bak` alongside your file. Later backups use numbered suffixes. An up-to-date file needs no rewrite. If saving fails, the plugin logs a warning and uses the order in memory.
@@ -159,13 +161,13 @@ To restore a backup, close the game, keep a copy of the current file and copy yo
 
 ## Troubleshooting
 
-**Why are containers still first after I moved ammo to the top?** Check that item type is enabled, **Descending** is clear and `ItemType` comes before any enabled size criteria. Use the [category quick start](#quick-start) to isolate type sorting.
+**Why are containers still first after I moved ammo to the top?** Turn on **Item type** and move it above **Container size** and **Item size**. Use **Compare** to check which rule wins.
 
 **Why are other items mixed into a group?** The game can fill gaps between large items with smaller ones. Unknown types come last when comparing categories in either direction. A higher-priority rule can still put a large unknown item first.
 
-**Where are my settings?** Check `BepInEx/config/com.markosz.stashmanagementhelper.cfg` for the F12 options. The separate JSON file appears beside the DLL after the first custom sort. If neither appears, check the installation path for an extra `BepInEx` folder.
+**Where are my settings?** Check `BepInEx/config/com.markosz.stashmanagementhelper.cfg` for the F12 options. The separate JSON file appears beside the DLL after saving rules or running a custom sort. If neither appears, check the installation path for an extra `BepInEx` folder.
 
-**How do I reset my custom order?** Close the game and move `customSortConfig.json` out of the plugin folder. Run a custom sort to generate fresh defaults. Invalid files stay untouched, so check the log for JSON errors if edits have no effect.
+**How do I reset my custom order?** Choose **Reset rules** and **Save rules** to restore the default custom strategy. Invalid files stay untouched, so check the log for JSON errors if edits have no effect.
 
 **Still stuck?** [Report a problem](https://github.com/Markosz22/StashManagementHelper/issues) with your SPT and plugin versions, active sort settings, expected order and a screenshot. Search `BepInEx/LogOutput.log` for `StashManagementHelper` and include relevant lines. Remove personal information before posting.
 
