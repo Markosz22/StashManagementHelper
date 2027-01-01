@@ -23,6 +23,7 @@ internal static class RegressionTests
             "Default order must include each matcher category exactly once.");
         CoverageChanges();
         Sorting();
+        PlacementChecks();
         Preview();
         InteractivePreview();
         PointerAndPrices();
@@ -41,6 +42,25 @@ internal static class RegressionTests
             directory.Delete(recursive: true);
         }
         Console.WriteLine("Passed coverage, sorting, preview, configuration and editor regression tests.");
+    }
+
+    private static void PlacementChecks()
+    {
+        int[] full = new int[12];
+        var search = new Placement(full, 4, 3, 0, false, false);
+        Check(search.Find(2, 1) == null, "Full grid accepted an item.");
+        Check(search.Find(2, 1, new(1, 0, true)) == new Cell(1, 0, true), "Rotated self mask failed.");
+        int[] adjacent = [1, 0, 0, 1, 0, 0, 0, 0];
+        Check(new Placement(adjacent, 4, 2, 0, false, false).Find(2, 1, new(1, 0, false)) ==
+            new Cell(0, 0, false), "Failed to span free and self cells.");
+        Check(new Placement(full, 4, 3, 1, false, false, true).Find(2, 1) == new Cell(4, 1, false) &&
+            new Placement(full, 4, 3, 1, false, false, false, true).Find(2, 1) == new Cell(0, 3, false) &&
+            new Placement(full, 4, 3, 1, true, false, false, true).Find(2, 1) == null,
+            "Stretch entered reserved rows.");
+        try { search.Find(1, 1, new(4, 0, false)); throw new Exception("Invalid footprint accepted."); }
+        catch (ArgumentException) { }
+        Check(full.All(x => x == 0) && adjacent.SequenceEqual(new[] {1,0,0,1,0,0,0,0}),
+            "Search mutated the input buffer.");
     }
 
     private static void PointerAndPrices()
@@ -567,6 +587,15 @@ internal static class RegressionTests
                         var alternate = Scan(piece.Height, piece.Width, true);
                         if (expected == null || alternate?.Y < expected.Value.Y) expected = alternate;
                     }
+                    var runs = new int[layout.Width * layout.Height];
+                    for (int y = 0; y < layout.Height; y++)
+                    {
+                        int free = 0;
+                        for (int x = layout.Width - 1; x >= 0; x--)
+                            runs[y * layout.Width + x] = free = taken.Contains((x, y)) ? 0 : free + 1;
+                    }
+                    var live = new Placement(runs, layout.Width, layout.Height, layout.Skip, layout.Flip, layout.Rotate);
+                    Check(live.Find(piece.Width, piece.Height) == expected, $"Live mismatch trial {trial}, item {piece.Id}");
                     Check(piece.Position == expected, $"First-fit mismatch in trial {trial}, item {piece.Id}.");
                 }
                 if (piece.Position is not Cell cell) continue;

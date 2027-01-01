@@ -18,6 +18,7 @@
     <Compile Include="../../Editor/RowDrag.cs" />
     <PackageReference Include="BepInEx.Core" Version="6.0.0-be.106" />
     <Compile Include="../../Preview/Simulation.cs" />
+    <Compile Include="../../Preview/Placement.cs" />
     <Compile Include="../../Preview/PreviewSource.cs" />
     <Compile Include="../../Preview/PreviewPrices.cs" />
     <!-- Use the compiler shipped with the SDK. No game assemblies are loaded at runtime. -->
