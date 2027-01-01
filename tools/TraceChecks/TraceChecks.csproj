@@ -10,6 +10,9 @@
     <Compile Include="../../Helpers/ItemManager.cs" />
     <Compile Include="../../Helpers/SortCommand.cs" />
     <Compile Include="../../Patches/SortPatch.cs" />
+    <Compile Include="../../Helpers/SortScope.cs" />
+    <Compile Include="../../Patches/PatchTarget.cs" />
+    <Compile Include="../../Patches/ItemListSortPatch.cs" />
 
   </ItemGroup>
 </Project>

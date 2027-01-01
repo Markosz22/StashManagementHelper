@@ -12,17 +12,35 @@ namespace StashManagementHelper.Patches;
 
 internal sealed class PanelSort : ModulePatch
 {
-    [ThreadStatic] internal static string? Request;
-    private static readonly MethodInfo Target = AccessTools.Method(typeof(GridSortPanel), nameof(GridSortPanel.Sort), Type.EmptyTypes);
-    private static readonly MethodInfo Sort = AccessTools.Method(typeof(ItemManipulator), nameof(ItemManipulator.Sort));
+    [ThreadStatic] private static (nint Panel, nint Item, SortMode Mode) request;
+
+    internal static void Quick(GridSortPanel panel, SortMode mode)
+    {
+        if (!Ready(panel) || Settings.SortingStrategy.Value != SortingStrategy.SortEnum.Custom) return;
+        var previous = request;
+        request = (panel.Pointer, panel._item.Pointer, mode);
+        try { panel.Sort(); }
+        finally { request = previous; }
+    }
+
+    internal static bool Ready(GridSortPanel panel) => panel != null && panel.isActiveAndEnabled &&
+        !panel._inProgress && !SortCommand.Busy && panel._controller != null && Eligible(panel);
+
+    private static bool Eligible(GridSortPanel panel) => panel != null && panel._item != null &&
+        !ItemManager.IsItemInTrader(panel._item) &&
+        (Settings.SortOtherContainers.Value || ItemManager.IsItemInStash(panel._item));
+
+    private static readonly MethodInfo Target = PatchTarget.Require(typeof(GridSortPanel), nameof(GridSortPanel.Sort), typeof(void));
+    private static readonly MethodInfo Sort = SortPatch.Target;
     private static MethodInfo? stackFirst;
 
     protected override MethodBase GetTargetMethod() => Target;
 
-    internal static void Install()
+    internal static void Install(Action<ModulePatch> enable)
     {
         if (Target?.ReturnType != typeof(void)) throw new MissingMethodException("GridSortPanel.Sort()");
-        new PanelSort().Enable();
+        stackFirst = null;
+        enable(new PanelSort());
         foreach (var prefix in Harmony.GetPatchInfo(Target).Prefixes)
         {
             var method = prefix.PatchMethod;
@@ -30,15 +48,14 @@ internal sealed class PanelSort : ModulePatch
                 method.Name != "Prefix" || method.ReturnType != typeof(bool) ||
                 method.GetParameters() is not [{ ParameterType: var type }] || type != typeof(GridSortPanel))
                 continue;
-            new StackFirstGuard(method).Enable();
+            enable(new StackFirstGuard(method));
             stackFirst = method;
             ItemManager.Logger.LogInfo("Coordinating panel sorts with UIFixes StackFirst.");
         }
     }
 
-    private static bool Handles(GridSortPanel panel) => SortCommand.Busy || Request != null ||
-        (panel != null && panel._item != null &&
-         (Settings.SortOtherContainers.Value || ItemManager.IsItemInStash(panel._item)));
+    private static bool Handles(GridSortPanel panel) => SortCommand.Busy ||
+        request.Panel == panel.Pointer || Eligible(panel);
 
     // HarmonyX can execute later prefixes after a veto. Only take ownership
     // when every other prefix is known and guarded, regardless of priority.
@@ -46,20 +63,22 @@ internal sealed class PanelSort : ModulePatch
     private static bool Begin(GridSortPanel __instance, ref bool __runOriginal)
     {
         if (!__runOriginal || !Handles(__instance)) return __runOriginal;
-        if (SortCommand.Busy) return false;
+        var quick = request.Panel == __instance.Pointer;
+        var mode = quick ? request.Mode : SortMode.Normal;
+        if (!Ready(__instance) || (quick && request.Item != __instance._item.Pointer)) return false;
         foreach (var prefix in Harmony.GetPatchInfo(Target).Prefixes)
             if (prefix.PatchMethod.DeclaringType != typeof(PanelSort) && prefix.PatchMethod != stackFirst)
             {
                 ItemManager.Logger.LogDebug("Unknown panel prefix. Skipping inventory preparation.");
-                return Request == null;
+                return !quick;
             }
         foreach (var prefix in Harmony.GetPatchInfo(Sort).Prefixes)
             if (prefix.PatchMethod.DeclaringType != typeof(SortPatch))
             {
                 ItemManager.Logger.LogDebug("Unknown sort prefix. Skipping inventory preparation.");
-                return Request == null;
+                return !quick;
             }
-        SortCommand.Start(__instance, Request);
+        SortCommand.Start(__instance, mode);
         return false;
     }
 

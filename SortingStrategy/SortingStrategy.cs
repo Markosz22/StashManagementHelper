@@ -18,7 +18,7 @@ public static class SortingStrategy
         Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? string.Empty, "customSortConfig.json"));
 
     public static ItemList SortItems(this ItemList items)
-        => Settings.QuickMode != null || Settings.SortingStrategy.Value == SortEnum.Custom
+        => Settings.SortingStrategy.Value == SortEnum.Custom
             ? items.SortByCustomOrder()
             : items;
 
@@ -48,6 +48,8 @@ public static class SortingStrategy
         }
 
 #if SMH_DIAGNOSTICS
+        if (SortScope.Mode == SortMode.Value)
+            SortTrace.Event($"Value priced={keyed.Count(pair => pair.Key.Value > 0)} of {keyed.Length} max={keyed.Max(pair => pair.Key.Value)}");
         using var phase = new SortTrace.Phase("rank-and-export");
 #endif
         return [.. SortKey.Order(keyed, criteria)];
@@ -57,7 +59,8 @@ public static class SortingStrategy
 
     internal static List<(string Type, bool Descending)> ActiveCriteria(SortConfiguration config)
     {
-        if (Settings.QuickMode is { } mode) return [(mode, true)];
+        if (SortScope.Mode == SortMode.Weight) return [("Weight", true)];
+        if (SortScope.Mode == SortMode.Value) return [("Value", true)];
         var criteria = new List<(string Type, bool Descending)>();
         foreach (var type in config.Criteria)
         {

@@ -1,6 +1,5 @@
 using System.Reflection;
 using EFT.InputSystem;
-using HarmonyLib;
 using SPTushonka.Reflection.Patching;
 using StashManagementHelper.Editor;
 
@@ -11,7 +10,10 @@ namespace StashManagementHelper.Patches;
 public class EditorInputPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod() =>
-        AccessTools.Method(typeof(InputNode), nameof(InputNode.TranslateInput));
+        PatchTarget.Require(typeof(InputNode), nameof(InputNode.TranslateInput), typeof(void),
+            typeof(Il2CppSystem.Collections.Generic.List<ECommand>),
+            typeof(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<float>).MakeByRefType(),
+            typeof(ECursorResult).MakeByRefType());
 
     [PatchPrefix]
     private static bool Prefix()

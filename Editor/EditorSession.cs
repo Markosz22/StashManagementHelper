@@ -52,7 +52,7 @@ internal sealed class EditorSession
     public void Save()
     {
         if (!Draft.Dirty) return;
-        if (!originalFlags.Same(Raw()) || Settings.Sorting || Helpers.SortCommand.Busy)
+        if (!originalFlags.Same(Raw()) || Helpers.SortScope.Inside || Helpers.SortCommand.Busy)
             throw new InvalidOperationException("Settings changed or a sort is running. Reopen the editor to refresh.");
         var auto = Config.SaveOnConfigSet;
         try

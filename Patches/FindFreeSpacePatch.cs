@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using EFT.InventoryLogic;
-using HarmonyLib;
 using SPTushonka.Reflection.Patching;
 using StashManagementHelper.Configuration;
 using StashManagementHelper.Helpers;
@@ -12,7 +11,7 @@ namespace StashManagementHelper.Patches;
 
 public class FindFreeSpacePatch : ModulePatch
 {
-    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(Grid), nameof(Grid.FindFreeSpace));
+    protected override MethodBase GetTargetMethod() => PatchTarget.Require(typeof(Grid), nameof(Grid.FindFreeSpace), typeof(LocationInGrid), typeof(Item));
 
     /// <summary>
     /// Prefix for <see cref="Grid.FindFreeSpace"/>. HarmonyX runs every prefix, so honour
@@ -26,7 +25,7 @@ public class FindFreeSpacePatch : ModulePatch
             return false;
         }
 
-        if (!Settings.Sorting || !ItemManager.IsStashGrid(__instance))
+        if (!SortScope.Active || !ItemManager.IsStashGrid(__instance) || !SortScope.Owns(__instance))
         {
             return true;
         }

@@ -79,7 +79,7 @@ internal static class StashCapture
     internal static string[] ReadNativeOrder(Grid grid, Piece[] before)
     {
         // Only sort a separate list. Never invoke ItemManipulator.Sort or change live flags.
-        if (Settings.Sorting || Helpers.SortCommand.Busy) throw new InvalidOperationException("Wait for the current sort to finish.");
+        if (Helpers.SortScope.Inside || Helpers.SortCommand.Busy) throw new InvalidOperationException("Wait for the current sort to finish.");
         var ids = before.Where(p => !p.Fixed).Select(p => p.Id).ToHashSet();
         if (ids.Count < 2) return ids.ToArray();
         var input = new ItemList();

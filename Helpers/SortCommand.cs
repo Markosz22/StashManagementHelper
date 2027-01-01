@@ -17,7 +17,7 @@ internal enum Outcome { LocalRejection, Pending, Success, Failure, Canceled, Fau
 // Single writer on Unity's main thread. No callback captures an item wrapper.
 // A fresh grid scan must witness the expected change before another submission.
 internal sealed class SortCommand(GridSortPanel panel, CompoundItem container,
-    InventoryController controller, nint session, string? mode)
+    InventoryController controller, nint session, SortMode mode)
 {
     private static SortCommand? active;
     private static nint uncertainSession;
@@ -37,9 +37,9 @@ internal sealed class SortCommand(GridSortPanel panel, CompoundItem container,
     private (string, bool, bool, bool) identity;
     private readonly Dictionary<(string, bool, bool, bool), Item> stacks = [];
 
-    internal static void Start(GridSortPanel panel, string? mode)
+    internal static void Start(GridSortPanel panel, SortMode mode)
     {
-        if (Busy || panel == null || panel._item == null || panel._controller == null) return;
+        if (Busy || panel == null || !panel.isActiveAndEnabled || panel._inProgress || panel._item == null || panel._controller == null) return;
         var current = CurrentSession;
         if (current == 0 || current == uncertainSession)
         {
@@ -107,19 +107,10 @@ internal sealed class SortCommand(GridSortPanel panel, CompoundItem container,
         if (fold && TryFold()) return;
 
         placing = true;
-        var previous = Settings.QuickMode;
-        try
-        {
-            Settings.QuickMode = mode;
 #if SMH_DIAGNOSTICS
-            SortTrace.Event($"panel placement mode={mode ?? "normal"}");
+        SortTrace.Event($"panel placement mode={mode}");
 #endif
-            Submit(ItemManipulator.Sort(container, controller, false));
-        }
-        finally
-        {
-            Settings.QuickMode = previous;
-        }
+        Submit(SortScope.Place(container, controller, mode));
     }
 
     private bool Eligible(Item item) =>

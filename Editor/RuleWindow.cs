@@ -22,13 +22,15 @@ public partial class EditorDriver : MonoBehaviour
         SortTrace.Poll();
 #endif
         SortCommand.Tick();
-        RuleWindow.Tick();
+        Patches.GridSortPanelContextPatch.Tick();
+        if (RuleWindow.Available) RuleWindow.Tick();
     }
 }
 
 // Keep the driver free of managed state. UI and drafts live only while the modal is open.
 internal static partial class RuleWindow
 {
+    internal static bool Available { get; set; }
     private static EditorSession session;
     private static Draft Draft => session.Draft;
     private static Rules Current => Draft.Current;
@@ -46,6 +48,7 @@ internal static partial class RuleWindow
 
     public static void DrawLauncher(ConfigEntryBase entry)
     {
+        if (!Available) { GUILayout.Label("Editor unavailable. Check the plugin log."); return; }
         if (summary == null || Time.unscaledTime >= summaryTime)
         {
             summaryTime = Time.unscaledTime + 1;
@@ -65,7 +68,7 @@ internal static partial class RuleWindow
 
     public static void Open(bool fromManager, EFT.InventoryLogic.CompoundItem context = null)
     {
-        if (session != null || launch) return;
+        if (!Available || SortCommand.Busy || session != null || launch) return;
         returnToManager = fromManager;
         previewContext = context;
         launch = true; // Leave the F12 IMGUI draw pass before switching windows.

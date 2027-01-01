@@ -1,5 +1,8 @@
 #nullable enable
 using System;
+using System.Reflection;
+using StashManagementHelper.SortingStrategy;
+using Items = Il2CppSystem.Collections.Generic.List<EFT.InventoryLogic.Item>;
 using EFT.InventoryLogic;
 using EFT.UI.DragAndDrop;
 using SPTushonka.Reflection.Utils;
@@ -15,6 +18,34 @@ static class InventoryChecks
         if (!ok) throw new InvalidOperationException(detail);
     }
 
+    private delegate void Rank(ref Items list, ref bool run);
+    private static void CheckRanking(GridSortPanel panel)
+    {
+        var rank = typeof(ItemListSortPatch).GetMethod("PatchPostfix", BindingFlags.NonPublic |
+            BindingFlags.Static)!.CreateDelegate<Rank>();
+        var original = new Items { new(), new() };
+        var result = original;
+        bool run = true, skip = false;
+        rank(ref result, ref run);
+        Check(result == original, "Unrelated list changed");
+        using (new SortScope(panel._item, panel._controller, false, true))
+        {
+            rank(ref result, ref skip);
+            Check(result == original, "Vetoed list changed");
+            Ranking.Fail = true;
+            rank(ref result, ref run);
+            Ranking.Fail = false;
+            Check(result == original, "Extraction failure lost original");
+            original[0].Owner.OwnerType = EOwnerType.Trader;
+            Settings.SortTraders = new(true);
+            rank(ref result, ref run);
+            Check(result == original, "Nested trader inherited scope");
+        }
+        rank(ref result, ref run);
+        Check(result != original, "Standalone trader ignored opt-in");
+        Settings.SortTraders = new(false);
+    }
+
     public static void Run()
     {
         var target = new Item { StackObjectsCount = 60 };
@@ -22,6 +53,7 @@ static class InventoryChecks
         var rifle = new Item { Foldable = new() };
         var panel = new GridSortPanel();
         var controller = panel._controller;
+        CheckRanking(panel);
         var grid = new Grid();
         panel._item.Grids = [grid, new Grid { Pointer = 2, Items = [new() { StackObjectsCount = 2 }] }];
         Item[] fixture = [target, rifle,
@@ -34,20 +66,53 @@ static class InventoryChecks
             new() { StackObjectsCount = 9, Owner = new() { Pointer = 2 } }];
         grid.Items = [.. fixture, source];
         bool run = true, skip = false;
-        SortPatch.SortItem(panel._item, true, ref run, out var outer);
-        Check(Settings.Sorting && !outer, "Simulation ranking scope");
-        SortPatch.SortItem(panel._item, false, ref skip, out var inner);
-        Check(!Settings.Sorting && inner, "Veto leaked outer state");
+        SortPatch.SortItem(panel._item, controller, true, ref run, out var outer);
+        Check(SortScope.Active && SortScope.Mode == SortMode.Normal, "Simulation ranking scope");
+        SortPatch.SortItem(panel._item, controller, false, ref skip, out var inner);
+        Check(!SortScope.Active && SortScope.Inside, "Veto leaked outer state");
         SortPatch.Restore(new Exception(), inner);
-        Check(Settings.Sorting, "Nested cleanup lost outer state");
+        Check(SortScope.Active, "Nested cleanup lost outer state");
         SortPatch.Restore(null!, outer);
-        Check(!Settings.Sorting && controller.Calls.Count == 0 && !SortCommand.Busy, "Simulation submitted work");
+        Check(!SortScope.Active && controller.Calls.Count == 0 && !SortCommand.Busy, "Simulation submitted work");
+        SortPatch.Restore(null, outer);
+        Check(!SortScope.Inside, "Repeated finalizer");
+        var nested = new CompoundItem { Parents = [panel._item] };
+        ItemManipulator.DuringSort = () =>
+        {
+            bool yes = true;
+            SortPatch.SortItem(panel._item, controller, false, ref yes, out var first);
+            Check(SortScope.Mode == SortMode.Weight && SortScope.Owns(grid), "Quick scope missing");
+            SortPatch.SortItem(nested, controller, false, ref yes, out var second);
+            Check(SortScope.Active && SortScope.Mode == SortMode.Normal && !SortScope.Owns(grid),
+                "Nested request inherited quick order or stash placement");
+            SortPatch.Restore(null, second);
+            SortPatch.Restore(null, second);
+            Check(SortScope.Mode == SortMode.Weight, "Outer mode lost");
+            SortPatch.Restore(new InvalidOperationException(), first);
+        };
+        SortScope.Place(panel._item, controller, SortMode.Weight);
+        ItemManipulator.DuringSort = () => throw new InvalidOperationException("test");
+        try { SortScope.Place(panel._item, controller, SortMode.Value); }
+        catch (InvalidOperationException e) when (e.Message == "test") { }
+        ItemManipulator.DuringSort = null;
+        SortScope.Place(panel._item, controller, SortMode.Weight);
+        using (new SortScope(panel._item, controller, false, true))
+            Check(SortScope.Mode == SortMode.Normal, "Throw or no-sort leaked mode");
+        using (new SortScope(new CompoundItem(), controller, false, true))
+            Check(!SortScope.Active, "Outside container opted in");
+        using (new SortScope(new Stash { Owner = new() { OwnerType = EOwnerType.Trader } }, controller, false, true))
+            Check(!SortScope.Active, "Trader inherited stash ranking");
+        panel._inProgress = true;
+        SortCommand.Start(panel, SortMode.Weight);
+        Check(!SortCommand.Busy, "Busy panel accepted");
+        panel._inProgress = false;
+
         void Begin(GameTask? task)
         {
             ClientAppUtils.Session++;
             controller.Calls.Clear();
             controller.Reply = task;
-            SortCommand.Start(panel, "Weight");
+            SortCommand.Start(panel, SortMode.Weight);
             SortCommand.Tick();
         }
 
@@ -65,7 +130,7 @@ static class InventoryChecks
             SortCommand.Tick();
             Check(!SortCommand.Busy && controller.Calls.Count == 1, "Failed or unchanged result advanced");
         }
-        SortCommand.Start(panel, null!);
+        SortCommand.Start(panel, SortMode.Normal);
         Check(!SortCommand.Busy, "Unreconciled session reused");
 
         foreach (var reason in new[] { "panel", "session", "rejection", "owner", "lock" })
@@ -92,7 +157,7 @@ static class InventoryChecks
 
         var pending = new GameTask();
         Begin(pending);
-        SortCommand.Start(panel, null!);
+        SortCommand.Start(panel, SortMode.Normal);
         for (int i = 0; i < 10; i++) SortCommand.Tick();
         Check(pending.Reads == 0 && controller.Calls.Count == 1 && controller.Calls[0].Source == source &&
             controller.Calls[0].Target == target, "Pending merge or wrong pair");
@@ -111,7 +176,7 @@ static class InventoryChecks
         SortCommand.Tick();
         SortCommand.Tick();
         Check(controller.Calls.Count == 3 && !controller.Calls[2].Simulate &&
-            !SortCommand.Busy && !panel.Progress && !Settings.Sorting && Settings.QuickMode == null,
+            !SortCommand.Busy && !panel.Progress && !SortScope.Active && SortScope.Mode == SortMode.Normal,
             "Placement repeated or leaked state");
         Console.WriteLine("Passed simulation, veto, nested cleanup, protected stacks, pending, stale, failure and placement checks.");
     }

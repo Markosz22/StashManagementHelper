@@ -4,7 +4,6 @@ using System.Reflection;
 using System.Threading;
 using EFT;
 using EFT.InventoryLogic;
-using HarmonyLib;
 using SPTushonka.Reflection.Patching;
 using StashManagementHelper.Helpers;
 
@@ -20,7 +19,7 @@ internal sealed class StackOriginPatch : ModulePatch
     private static int captures;
 
     protected override MethodBase GetTargetMethod() =>
-        AccessTools.Method(typeof(ItemDeserializer), nameof(ItemDeserializer.CreateItem), [typeof(Item), typeof(UnparsedData)]);
+        PatchTarget.Require(typeof(ItemDeserializer), nameof(ItemDeserializer.CreateItem), typeof(Item), typeof(Item), typeof(UnparsedData));
 
     [PatchPostfix]
     private static void Capture(Item __result, UnparsedData properties)

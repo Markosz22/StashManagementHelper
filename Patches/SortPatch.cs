@@ -1,37 +1,37 @@
+#nullable enable
 using System;
+using Diz.LanguageExtensions;
 using System.Reflection;
 using EFT.InventoryLogic;
-using HarmonyLib;
 using SPTushonka.Reflection.Patching;
-using StashManagementHelper.Configuration;
 using StashManagementHelper.Helpers;
 
 namespace StashManagementHelper.Patches;
 
-// The typed EFT operation belongs to the caller. Even a non-simulated call
-// can be vetoed or discarded. Only scope ranking and placement here.
 public class SortPatch : ModulePatch
 {
-    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(ItemManipulator), nameof(ItemManipulator.Sort));
+    internal static MethodInfo Target => PatchTarget.Require(
+        typeof(ItemManipulator), nameof(ItemManipulator.Sort), typeof(OperationResult<ApplySortItemsPositionResult>),
+        typeof(CompoundItem), typeof(InventoryController), typeof(bool));
+
+    protected override MethodBase GetTargetMethod() => Target;
 
     [PatchPrefix]
-    internal static void SortItem(CompoundItem sortedItem, bool simulate, ref bool __runOriginal, out bool __state)
+    internal static void SortItem(CompoundItem sortedItem, InventoryController controller, bool simulate,
+        ref bool __runOriginal, out SortScope __state)
     {
-        __state = Settings.Sorting;
 #if SMH_DIAGNOSTICS
-        SortTrace.Begin(simulate, __runOriginal, __state);
+        SortTrace.Begin(simulate, __runOriginal, SortScope.Active);
 #endif
-        Settings.Sorting = false;
-        if (__runOriginal)
-            Settings.Sorting = Settings.SortOtherContainers.Value || ItemManager.IsItemInStash(sortedItem);
+        __state = new SortScope(sortedItem, controller, simulate, __runOriginal);
     }
 
     [PatchFinalizer]
-    internal static void Restore(Exception __exception, bool __state)
+    internal static void Restore(Exception? __exception, SortScope? __state)
     {
-        Settings.Sorting = __state;
+        __state?.Dispose();
 #if SMH_DIAGNOSTICS
-        SortTrace.End(__exception, __state);
+        SortTrace.End(__exception, SortScope.Active);
 #endif
     }
 }

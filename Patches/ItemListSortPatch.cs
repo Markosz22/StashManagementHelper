@@ -1,8 +1,6 @@
 using Il2CppSystem.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using EFT.InventoryLogic;
-using HarmonyLib;
 using SPTushonka.Reflection.Patching;
 using StashManagementHelper.Configuration;
 using StashManagementHelper.Helpers;
@@ -14,27 +12,29 @@ public class ItemListSortPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
-        return AccessTools.Method(typeof(ItemSorter), nameof(ItemSorter.Sort), [typeof(IEnumerable<Item>)]);
+        return PatchTarget.Require(typeof(ItemSorter), nameof(ItemSorter.Sort), typeof(List<Item>), typeof(IEnumerable<Item>));
     }
 
     [PatchPostfix]
-    private static void PatchPostfix(ref List<Item> __result)
+    private static void PatchPostfix(ref List<Item> __result, ref bool __runOriginal)
     {
-        var shouldSort = Settings.Sorting;
+        if (!__runOriginal || __result == null || __result.Count < 2) return;
+        try
+        {
+            var first = __result[0];
+            if (first == null) return;
+            var trader = ItemManager.IsItemInTrader(first);
+            if (SortScope.Inside ? !SortScope.Active || trader : !trader || !Settings.SortTraders.Value)
+                return;
 #if SMH_DIAGNOSTICS
-        SortTrace.Event($"ItemListSort.postfix sorting={shouldSort}");
+            SortTrace.Event($"ItemListSort.postfix mode={SortScope.Mode} trader={trader}");
 #endif
-
-        // Check if we should apply sorting for traders
-        if (!shouldSort && Settings.SortTraders.Value)
-        {
-            var firstItem = __result.FirstOrDefault();
-            shouldSort = firstItem != null && ItemManager.IsItemInTrader(firstItem);
-        }
-
-        if (shouldSort)
-        {
+            // Key extraction and export use a separate list. Commit only after both succeed.
             __result = __result.SortItems();
+        }
+        catch (System.Exception e)
+        {
+            ItemManager.Logger.LogWarning($"Keeping EFT item order after ranking failed. {e}");
         }
     }
 }

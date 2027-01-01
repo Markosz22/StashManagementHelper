@@ -10,12 +10,6 @@ public static class Settings
 
     private const string SortingStrategySection = "(2) Custom sorting strategy";
 
-    public static bool Sorting = false;
-
-#nullable enable annotations
-    internal static string? QuickMode;
-#nullable restore annotations
-
     public static ConfigEntry<SortEnum> SortingStrategy { get; set; }
     public static ConfigEntry<bool> FoldItems { get; set; }
     public static ConfigEntry<bool> FoldItemsWithContents { get; set; }
