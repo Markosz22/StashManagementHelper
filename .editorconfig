@@ -1,4 +1,5 @@
-﻿[*.cs]
+root = true
 
-# IDE0051: Remove unused private members
-dotnet_diagnostic.IDE0051.severity = none
+# BepInEx.PluginInfoProps emits fixed public constant names.
+[src/StashManagementHelper/obj/**/PluginInfo.cs]
+generated_code = true

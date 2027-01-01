@@ -12,12 +12,12 @@ internal static class GameModel
     // Ask the plugin project for its actual compile references, including transitive IL2CPP types.
     public static CSharpCompilation Load()
     {
-        const string output = "tools/ItemChecks/obj/references.json";
+        var output = Path.GetFullPath("tools/ItemChecks/obj/references.json");
         using var process = Process.Start(new ProcessStartInfo("dotnet")
         {
             ArgumentList =
             {
-                "msbuild", "StashManagementHelper.csproj", "-nologo", "-v:q", "-t:ResolveReferences",
+                "msbuild", "src/StashManagementHelper/StashManagementHelper.csproj", "-nologo", "-v:q", "-t:ResolveReferences",
                 "-p:Configuration=Release", "-getItem:ReferencePath,Compile", "-getProperty:DefineConstants",
                 $"-getResultOutputFile:{output}"
             },

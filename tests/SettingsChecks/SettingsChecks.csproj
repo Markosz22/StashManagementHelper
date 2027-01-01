@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <Import Project="../../src/Managed/Managed.projitems" />
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="6.0.0-be.106" />
+    <Compile Include="../../src/StashManagementHelper/Editor/ConfigSync.cs" />
+    <Compile Include="../../src/StashManagementHelper/Editor/RuleFiles.cs" />
+  </ItemGroup>
+</Project>

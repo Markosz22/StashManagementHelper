@@ -11,8 +11,8 @@ records existing behavior and does not change it.
 
 From the repository root with PowerShell 7.2+ and the .NET 10 SDK, run
 `./tools/Baseline.ps1`. Use `-NoRestore` only with current restore assets
-for the plugin, ItemChecks and TraceChecks. Output goes to a new directory
-under `artifacts/stage1`. The script clears PluginsPath for the run, restores
+for the entire solution. Output goes to a new directory
+under `artifacts/validation`. The script clears PluginsPath for the run, restores
 the caller's setting on exit and never installs a DLL.
 
 The output contains the SDK and package manifest, runtime list, hierarchy,
@@ -158,7 +158,7 @@ not observed. Do not retry an uncertain operation to obtain another sample.
 
 ### Repeatable checks
 
-Run `dotnet run --project tools/TraceChecks -c Release`. The detached
+Run `dotnet run --project tests/TraceChecks -c Release`. The detached
 harness links the actual ItemManager, SortPatch and SortTrace with controlled
 game responses. It covers local and server rejection, delayed success and
 rejection without replay, separate grids, protected items and differing

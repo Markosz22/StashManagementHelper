@@ -7,7 +7,10 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -16,10 +19,8 @@ jobs:
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
 
-      - name: Build plugin and validate item handling
-        run: |
-          dotnet restore StashManagementHelper.csproj --configfile NuGet.Config
-          dotnet build StashManagementHelper.csproj -c Release --no-restore
-          dotnet run --project tools/ItemChecks -c Release
+      - name: Validate solution and installation archive
+        shell: pwsh
+        run: ./tools/Baseline.ps1

@@ -2,6 +2,11 @@ using ItemChecks;
 
 try
 {
+    var directory = new DirectoryInfo(AppContext.BaseDirectory);
+    while (directory != null && !File.Exists(Path.Combine(directory.FullName, "StashManagementHelper.slnx")))
+        directory = directory.Parent;
+    if (directory == null) throw new DirectoryNotFoundException("Run the coverage tool from its checkout.");
+    Directory.SetCurrentDirectory(directory.FullName);
     var (classes, rules, categories) = GameModel.Read(GameModel.Load());
     // Exclusions apply only to the exact class. A new descendant must be reviewed separately.
     var exclusions = new Dictionary<string, string>

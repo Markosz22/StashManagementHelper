@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "BepInEx.PluginInfoProps": {
+        "type": "Direct",
+        "requested": "[1.1.0, )",
+        "resolved": "1.1.0",
+        "contentHash": "RqM3aaGs8Hc2m0D+8aSt9mv09rCMYNIF35NB3D6KA2zSpcXJh/9ZVWrPlIUJfA8KYzodSWcCMUexEW24fjwR3w=="
+      },
+      "BepInEx.Unity.IL2CPP": {
+        "type": "Direct",
+        "requested": "[6.0.0-be.106, )",
+        "resolved": "6.0.0-be.106",
+        "contentHash": "4cbBcZROEvzOQMfeZiEtQQETwPnJUavu32rJhxV+juU02Iyonini39adCHUS4KKat9Q6Az0j1CaTHp2DZuVXtQ==",
+        "dependencies": {
+          "BepInEx.Core": "6.0.0-be.106",
+          "BepInEx.Unity.Common": "6.0.0-be.106",
+          "HarmonyX": "2.16.1",
+          "Iced": "1.21.0",
+          "Il2CppInterop.Generator": "1.6.30",
+          "Il2CppInterop.HarmonySupport": "1.6.30",
+          "Il2CppInterop.Runtime": "1.6.30",
+          "Microsoft.Extensions.Logging": "10.0.16",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
+          "MonoMod.RuntimeDetour": "25.3.6"
+        }
+      },
+      "EscapeFromTushonka.GameLibs": {
+        "type": "Direct",
+        "requested": "[1.3.5.1-48982.8, )",
+        "resolved": "1.3.5.1-48982.8",
+        "contentHash": "NyfDIzzDiUhyE/JyzvnRHZVCOi6ixWNedE8S4avpu/3gdt7782B9ICqk2Pj6RshKNbFsHdp5l6JTetNV6dZKzQ==",
+        "dependencies": {
+          "Il2CppInterop.Common": "1.6.26",
+          "Il2CppInterop.Runtime": "1.6.26",
+          "SPTushonka.Analyzers.IL2CPP": "1.3.5.1-48982.8",
+          "UnityEngine.Modules.IL2CPP": "[6000.5.48982.5, 6000.5.48983)"
+        }
+      },
+      "SPTushonka.Modules": {
+        "type": "Direct",
+        "requested": "[5.0.0, )",
+        "resolved": "5.0.0",
+        "contentHash": "jcG8evWpS3lzAKQaxfwNINS2BN5gurfUicMLu2fJ4gX/yKhcv/2YSnBrPyjdfGUKB7XnYMZjpJLLPHkrk+zPMQ=="
+      },
+      "AsmResolver": {
+        "type": "Transitive",
+        "resolved": "6.0.1",
+        "contentHash": "2+MlgBd4R5jv+kACL4CB4Jvd9xqmXLIn27nYNQvv98oQ5707D9ule3Kjtf65A0Lha7R64KZQYTrqAxlm0oQU8g=="
+      },
+      "AsmResolver.DotNet": {
+        "type": "Transitive",
+        "resolved": "6.0.1",
+        "contentHash": "npVfl5ar/5rVceEVc+IMbti1WViBmPTqRPCQHqL9PtidHpLzcHrY82CL9Tep+DVsZ/++4gzFdHqndRjbb0hBkg==",
+        "dependencies": {
+          "AsmResolver.PE": "6.0.1",
+          "IsExternalInit": "1.0.3"
+        }
+      },
+      "AsmResolver.PE": {
+        "type": "Transitive",
+        "resolved": "6.0.1",
+        "contentHash": "n8mkaymM3P6b3HsTvLACSpPVnAf0n7gJEkrad4M1F5zwEN003T+nMeR6iM17AFEgVt+vTV2GQ6/0ZjHEASn81g==",
+        "dependencies": {
+          "AsmResolver.PE.File": "6.0.1"
+        }
+      },
+      "AsmResolver.PE.File": {
+        "type": "Transitive",
+        "resolved": "6.0.1",
+        "contentHash": "aHHgIq9SRMAktSuhPH5gXJfB+cCCyGtEaGuilrTfk0Q5A/4AYRNPTDffVSTdsicXw0Orc1lSArNYEoPTHuJFvg==",
+        "dependencies": {
+          "AsmResolver": "6.0.1"
+        }
+      },
+      "AssetRipper.Primitives": {
+        "type": "Transitive",
+        "resolved": "3.2.0",
+        "contentHash": "UtDpl72yG5/KUj3BsNP7k2sF13nqqeaJ4sTANZZd/gb+t9YULYYzcyNfxuvdptenlsQIUBmMwTVHUn6TZ61Jqg=="
+      },
+      "BepInEx.Core": {
+        "type": "Transitive",
+        "resolved": "6.0.0-be.106",
+        "contentHash": "W8X39X3XKC5EX0nHkpK8PYaTD7WzurqsMaMvA52VIbTmHhGb/QRRh7CgPft0iC/0Le11MOthasfLSD8JuacUgg==",
+        "dependencies": {
+          "HarmonyX": "2.16.1",
+          "MonoMod.Utils": "25.0.14",
+          "SemanticVersioning": "2.0.2"
+        }
+      },
+      "BepInEx.Unity.Common": {
+        "type": "Transitive",
+        "resolved": "6.0.0-be.106",
+        "contentHash": "C0V1qyguA9Jr4brR1/hiZ6zO7Adc+eECQInPAtFgoC/XHVP9Sab8usmDXLTflggqeZ9LcySjy/1IBLZO0AqSiw==",
+        "dependencies": {
+          "AssetRipper.Primitives": "3.2.0",
+          "MonoMod.Utils": "25.0.14"
+        }
+      },
+      "HarmonyX": {
+        "type": "Transitive",
+        "resolved": "2.16.1",
+        "contentHash": "jcak87u4IqYs4rLw/zwuXr6LsmGc/ekQdEGSG6avy3A1aEK66a50BshmizpjpkSNU3uZadMutmy6ePSG5hgmtw==",
+        "dependencies": {
+          "MonoMod.RuntimeDetour": "25.3.4"
+        }
+      },
+      "Iced": {
+        "type": "Transitive",
+        "resolved": "1.21.0",
+        "contentHash": "dv5+81Q1TBQvVMSOOOmRcjJmvWcX3BZPZsIq31+RLc5cNft0IHAyNlkdb7ZarOWG913PyBoFDsDXoCIlKmLclg=="
+      },
+      "Il2CppInterop.Common": {
+        "type": "Transitive",
+        "resolved": "1.6.30",
+        "contentHash": "o64bNy+TmPadP7LUy77+UbDxzJAeXVpBJBVt4pO7HykEDEiYrtU50bFI3IRLq1H6Fcrvuy7XkYz1ySj/Gp8CVg==",
+        "dependencies": {
+          "Iced": "1.17.0",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.12"
+        }
+      },
+      "Il2CppInterop.Generator": {
+        "type": "Transitive",
+        "resolved": "1.6.30",
+        "contentHash": "M4UY0Gm/t6mHxknyfA26vqFfylxGc6/O/t2OLYV2R9xdNEPt9vUvKauTRullvlKTn7YYMzu7ZreWHI+InFQONw==",
+        "dependencies": {
+          "AsmResolver.DotNet": "6.0.1",
+          "Il2CppInterop.Common": "1.6.30",
+          "MonoMod.Backports": "1.1.2"
+        }
+      },
+      "Il2CppInterop.HarmonySupport": {
+        "type": "Transitive",
+        "resolved": "1.6.30",
+        "contentHash": "MPyYrFX9gspwIratVHkqgOgL89nqhKM1awIk7tH4a0ndEo8D+zioTX8xLpIsSi0OL3OZIHXqaUl0iRuM5+jZUA==",
+        "dependencies": {
+          "HarmonyX": "2.16.1",
+          "Il2CppInterop.Runtime": "1.6.30"
+        }
+      },
+      "Il2CppInterop.Runtime": {
+        "type": "Transitive",
+        "resolved": "1.6.30",
+        "contentHash": "ApAe6IGcisYHUsmPBEwFNLx43d8IMM/8IbFoUY9JIyDeXksZrtlIdwR2YXcylJkS6f0R7Ug5FRumfEGw9Zn9Bw==",
+        "dependencies": {
+          "AssetRipper.Primitives": "3.2.0",
+          "Iced": "1.17.0",
+          "Il2CppInterop.Common": "1.6.30"
+        }
+      },
+      "IsExternalInit": {
+        "type": "Transitive",
+        "resolved": "1.0.3",
+        "contentHash": "jcdN7vpDwjnV7U9KGCv/oNIWHJ/RIbyrpVsLQL2qbj6Cbi5U3iafKsaMn1rP+qCbkLbkB0v6oAwbVEkqrUnlyg=="
+      },
+      "Microsoft.Extensions.DependencyInjection": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "lsWeN69Zagl5ohY+2dPJ+QgdAuDGwqPpYQmGgVKZ+o+FHrIB7YaUc9TpmnH+2HFJwtt0sZBTxPRRVr+z4HTbhQ==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "kKh8j78Ec09QGH5Vp82pHxlPIa6U1svZPpGDdKSLK9/3sj02Ot93CDLGZQe8rX8T0ga8dGmD4cOJM302qwMzxw=="
+      },
+      "Microsoft.Extensions.Logging": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "uMFk9H4DVkDNlZi8lbiNNOw6mir3fj26opNHe0xYU86pbw4LAtwuCYGqlQehgUtk6xDhNloOudhy0H2lxW4Vmg==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection": "10.0.16",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Options": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Logging.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "DBqfxE5p/mFWbrJECJHtSUL5PYVjcdFabCdhiolUiMAUNGAI56m2yxKKcpXvWczgNk0YECquO9lC5kh1T9nzig==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Options": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "PIYQLRwj8UAXFl+Lzzt5XxqEsUvVoNcreVg4n42k9bcSdsxISgg/9uER+2d0vRvDc/fHVes4BOjP3NUT4KDWdg==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Primitives": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Primitives": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "AsbSnJ2d+0jNwsFl5ifd1L69l0NHk7vyT7cE1nANIblfny2+RRftIoCGEQ7ZmPchgVWKgNbzPa1nPGXO5/AYGA=="
+      },
+      "Mono.Cecil": {
+        "type": "Transitive",
+        "resolved": "0.11.6",
+        "contentHash": "f33RkDtZO8VlGXCtmQIviOtxgnUdym9xx/b1p9h91CRGOsJFxCFOFK1FDbVt1OCf1aWwYejUFa2MOQyFWTFjbA=="
+      },
+      "MonoMod.Backports": {
+        "type": "Transitive",
+        "resolved": "1.1.2",
+        "contentHash": "baYlNy8n8kmaNhNvqmZ/dIPOeO1r9//dG1i2WbunMWtWZ2EKtIgmXaS+ZzphzTsikkGnoD4Jwr5g0TVdpDjgpw==",
+        "dependencies": {
+          "MonoMod.ILHelpers": "1.1.0"
+        }
+      },
+      "MonoMod.Core": {
+        "type": "Transitive",
+        "resolved": "1.3.6",
+        "contentHash": "GD28eU8S3KVGCpeaLzQbtAswsJSdiUO3DzUU4vZqhPgYNt51PTmFwP6lmnu7FxJkPWSHZBs5aEl6v0wt64Xqlw==",
+        "dependencies": {
+          "Mono.Cecil": "0.11.6",
+          "MonoMod.Backports": "1.1.2",
+          "MonoMod.ILHelpers": "1.1.0",
+          "MonoMod.Utils": "25.0.14"
+        }
+      },
+      "MonoMod.ILHelpers": {
+        "type": "Transitive",
+        "resolved": "1.1.0",
+        "contentHash": "L2FWjhTrv7tcIxshfZ+M3OcaNr4cNw0IwiVZEgwqRnZ5QAN3+RrNJ8ZwCzwXUWyPDqooJxMcjjg8PsSYUiNBjQ=="
+      },
+      "MonoMod.RuntimeDetour": {
+        "type": "Transitive",
+        "resolved": "25.3.6",
+        "contentHash": "2var7nTk7TFIxOIyH1xyRLE0n6xVjmzRRIhsaL3iila6autQPeEeXqBT9mEqwjWTVMoWpNmXiOEB1a0t2sMujw==",
+        "dependencies": {
+          "Mono.Cecil": "0.11.6",
+          "MonoMod.Backports": "1.1.2",
+          "MonoMod.Core": "1.3.6",
+          "MonoMod.ILHelpers": "1.1.0",
+          "MonoMod.Utils": "25.0.14"
+        }
+      },
+      "MonoMod.Utils": {
+        "type": "Transitive",
+        "resolved": "25.0.14",
+        "contentHash": "o481/gh7MJkKHZIYrqBwPfPhDF1WevuH3xPnuFa2SCDKkPdl0InnJmxnwIvRCQj+plhnsy1EUNYQ/zaEZflZnQ==",
+        "dependencies": {
+          "Mono.Cecil": "0.11.6",
+          "MonoMod.Backports": "1.1.2",
+          "MonoMod.ILHelpers": "1.1.0"
+        }
+      },
+      "SemanticVersioning": {
+        "type": "Transitive",
+        "resolved": "2.0.2",
+        "contentHash": "4EQgYdNZ92SyaO7YFk6olVnebF5V+jrHyMUjvPq89tLeMo8NSfgDF+6Zwq/lgh9j/0yfQp9Lkm0ZA0rUATCZFA=="
+      },
+      "SPTushonka.Analyzers.IL2CPP": {
+        "type": "Transitive",
+        "resolved": "1.3.5.1-48982.8",
+        "contentHash": "29RUhSpVb03PjPwVTVz6OXGvTkKcbacy3bqt+XsVLVskZhlUCn6yYNqrlCGd7GsdyHw7p64hGBk4e9vt/NHyIw=="
+      },
+      "UnityEngine.Modules.IL2CPP": {
+        "type": "Transitive",
+        "resolved": "6000.5.48982.5",
+        "contentHash": "QivI/gj3QDmtFR/Bk92ybyvVxKUF1+teslUSVU9HYqIEsDOs00SgDSWbsb5nLwbCyycuzD7iGjzMTYGSrDtI5Q==",
+        "dependencies": {
+          "Il2CppInterop.Common": "1.6.26",
+          "Il2CppInterop.Runtime": "1.6.26"
+        }
+      }
+    }
+  }
+}

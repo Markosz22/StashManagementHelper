@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Nullable>annotations</Nullable>
+    <DefineConstants>$(DefineConstants);SMH_DIAGNOSTICS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/StashManagementHelper/Helpers/SortTrace.cs" />
+    <Compile Include="../../src/StashManagementHelper/Helpers/ItemManager.cs" />
+    <Compile Include="../../src/StashManagementHelper/Helpers/SortCommand.cs" />
+    <Compile Include="../../src/StashManagementHelper/Patches/SortPatch.cs" />
+    <Compile Include="../../src/StashManagementHelper/Helpers/SortScope.cs" />
+    <Compile Include="../../src/StashManagementHelper/Patches/PatchTarget.cs" />
+    <Compile Include="../../src/StashManagementHelper/Patches/ItemListSortPatch.cs" />
+  </ItemGroup>
+</Project>

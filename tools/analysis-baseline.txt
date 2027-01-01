@@ -1,0 +1,87 @@
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<bool> CountSingleUseCapacity { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<bool> FlipSortDirection { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<bool> FoldItems { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<bool> FoldItemsWithContents { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<bool> MergeItems { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<bool> RotateItems { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<bool> SortOtherContainers { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<bool> SortTraders { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<int> SkipRows { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<SortEnum> SortingStrategy { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<SortOptions> CellSize { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<SortOptions> ContainerSize { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<SortOptions> ItemType { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<SortOptions> TraderValue { get; set; }
+src/StashManagementHelper/Configuration/Settings.cs CS8618 public static ConfigEntry<SortOptions> Weight { get; set; }
+src/StashManagementHelper/Editor/RuleWindow.Controls.cs CS8601 pendingTip = next;
+src/StashManagementHelper/Editor/RuleWindow.Controls.cs CS8604 Box(x,y,32,32,"",enabled ? Control : Row,Ink,14,enabled ? () => Move(types,index,to) : null);
+src/StashManagementHelper/Editor/RuleWindow.Controls.cs CS8618 private static string pendingTip;
+src/StashManagementHelper/Editor/RuleWindow.Controls.cs CS8618 private static string tip;
+src/StashManagementHelper/Editor/RuleWindow.Controls.cs CS8625 hovered = null;
+src/StashManagementHelper/Editor/RuleWindow.Controls.cs CS8625 tip = null;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8601 managerWindow ??= plugin.GetType().GetProperty("DisplayingWindow", BindingFlags.Public | BindingFlags.Instance);
+src/StashManagementHelper/Editor/RuleWindow.cs CS8601 previous = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8601 tip = pendingTip = null;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8618 private static EditorSession session;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8618 private static GameObject previous;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8618 private static PropertyInfo managerWindow;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8618 private static string summary, message;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8618 private static string summary, message;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8625 message = null;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8625 message = null;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8625 message = null;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8625 previous = null;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8625 public static void Open(bool fromManager, EFT.InventoryLogic.CompoundItem context = null)
+src/StashManagementHelper/Editor/RuleWindow.cs CS8625 session = null;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8625 summary = null;
+src/StashManagementHelper/Editor/RuleWindow.cs CS8625 tip = pendingTip = null;
+src/StashManagementHelper/Editor/RuleWindow.Inspector.cs CS8625 second = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8601 chosen = source.Items.Any(p=>p.Id==mark.Primary) ? mark.Primary : null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8601 hovered = id;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8601 second = chosen != null && source.Items.Any(p=>p.Id==mark.Secondary) ? mark.Secondary : null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8601 source = sample = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8601 try { live = StashSnapshot.Read(previewContext); }
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8603 if (!IsLive) return null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8603 private static Piece Find(string id) => id == null ? null :
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8603 return reasons.Count == 0 ? null :
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8604 ButtonAt(x+10,y+10,100,"My stash",() => SwitchSource(live?.Source),IsLive,live != null);
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static Bookmark stashMark, sampleMark;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static Bookmark stashMark, sampleMark;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static EFT.InventoryLogic.CompoundItem previewContext;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static PreviewResult result;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static PreviewSource sample, source;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static PreviewSource sample, source;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static Rules evaluated;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static StashSnapshot live;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static string chosen, second, hovered, failure;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static string chosen, second, hovered, failure;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static string chosen, second, hovered, failure;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static string chosen, second, hovered, failure;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 public string Primary, Secondary;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 public string Primary, Secondary;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 evaluated = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 evaluated = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 failure = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 hovered = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 hovered = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 hovered = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 live = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 live = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 message = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 previewContext = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 result = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 second = null;
+src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 source = sample = null;
+src/StashManagementHelper/Editor/RuleWindow.Sample.cs CS8601 return sampleSprites[type] = cached;
+src/StashManagementHelper/Editor/RuleWindow.Sample.cs CS8603 if (item.Key.ItemType < 0) return null;
+src/StashManagementHelper/Editor/RuleWindow.Sample.cs CS8603 return sampleSprites[type] = cached;
+src/StashManagementHelper/Editor/RuleWindow.View.cs CS8604 enabled ? action : null,false,active);
+src/StashManagementHelper/Editor/RuleWindow.View.cs CS8618 private static Font font;
+src/StashManagementHelper/Editor/RuleWindow.View.cs CS8618 private static GameObject canvas;
+src/StashManagementHelper/Editor/RuleWindow.View.cs CS8618 public Tile()
+src/StashManagementHelper/Editor/RuleWindow.View.cs CS8618 public Tile()
+src/StashManagementHelper/Editor/RuleWindow.View.cs CS8618 public Tile()
+src/StashManagementHelper/Editor/RuleWindow.View.cs CS8618 public Tile()
+src/StashManagementHelper/Editor/RuleWindow.View.cs CS8625 => Box(x,y,w,h,text,Color.clear,color,size,null,true,bold);
+src/StashManagementHelper/Editor/RuleWindow.View.cs CS8625 canvas = null;
+src/StashManagementHelper/Editor/RuleWindow.View.cs CS8625 int size = 16, Action click = null, bool left = false, bool bold = false)

@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/StashManagementHelper/StashManagementHelper.csproj" />
+  <Project Path="tools/ItemChecks/ItemChecks.csproj" />
+  <Project Path="tests/ManagedChecks/ManagedChecks.csproj" />
+  <Project Path="tests/SettingsChecks/SettingsChecks.csproj" />
+  <Project Path="tests/TraceChecks/TraceChecks.csproj" />
+  <Project Path="benchmarks/Benchmarks.csproj" />
+</Solution>
