@@ -76,7 +76,8 @@ internal sealed record Rules(SortEnum Mode, Rule[] Priority, Category[] Categori
 
 internal sealed class Draft
 {
-    private readonly Rules saved;
+    private Rules saved;
+    internal void MarkSaved() => saved = Current;
     public Draft(Rules initial) => Current = saved = initial;
     private readonly Stack<Rules> undo = new(), redo = new();
     public Rules Current { get; private set; }

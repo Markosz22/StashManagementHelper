@@ -17,6 +17,8 @@ public static class SortingStrategy
     private static readonly SortConfiguration Config = new(
         Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? string.Empty, "customSortConfig.json"));
 
+    internal static string RulesPath => Config.FilePath;
+
     public static ItemList SortItems(this ItemList items)
         => Settings.SortingStrategy.Value == SortEnum.Custom
             ? items.SortByCustomOrder()
@@ -24,6 +26,7 @@ public static class SortingStrategy
 
     private static ItemList SortByCustomOrder(this ItemList source)
     {
+        if (File.Exists(Editor.RuleFiles.Journal(RulesPath))) return source;
         Config.Load(ItemManager.Logger.LogInfo, ItemManager.Logger.LogWarning);
 
         if (source.Count <= 1)

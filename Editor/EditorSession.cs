@@ -35,9 +35,11 @@ internal sealed class EditorSession
 
     public EditorSession()
     {
+        RuleFiles.Recover(Engine.RulesPath, Config.ConfigFilePath);
         var snapshot = Engine.ReadSnapshot();
         files = new RuleFiles(snapshot, Config.ConfigFilePath);
         sync.Refresh(files.ConfigBytes);
+        files.ValidateSnapshot();
         originalFlags = Raw();
         Draft = new Draft(Read(snapshot));
     }
@@ -58,8 +60,13 @@ internal sealed class EditorSession
         try
         {
             Config.SaveOnConfigSet = false;
-            files.Commit(Draft.Current, () => { Apply(Draft.Current); Config.Save(); }, () => Apply(originalFlags));
-            Initialize(Config);
+            var committed = files.Commit(Draft.Current, () =>
+            {
+                Apply(Draft.Current);
+                return ConfigSync.Stage(Config, files.ConfigBytes);
+            }, () => Apply(originalFlags));
+            sync.Accept(committed);
+            Draft.MarkSaved();
         }
         finally { Config.SaveOnConfigSet = auto; }
     }

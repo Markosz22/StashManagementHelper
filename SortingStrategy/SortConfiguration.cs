@@ -15,6 +15,7 @@ internal sealed class SortConfiguration(string path)
     private static readonly JsonSerializerOptions Formatting = new() { WriteIndented = true };
 
     private byte[]? lastRead;
+    private string? lastFailure;
     internal byte[]? Original => lastRead;
     internal string FilePath => path;
     public string[] Criteria { get; private set; } = DefaultCriteria;
@@ -52,7 +53,7 @@ internal sealed class SortConfiguration(string path)
             var original = File.ReadAllBytes(path);
             if (lastRead != null && original.AsSpan().SequenceEqual(lastRead))
                 return;
-            lastRead = original;
+            lastRead = null;
             var content = original.AsSpan();
             if (content.StartsWith(System.Text.Encoding.UTF8.Preamble))
                 content = content[System.Text.Encoding.UTF8.Preamble.Length..];
@@ -78,17 +79,24 @@ internal sealed class SortConfiguration(string path)
             Types = types;
             info($"Loaded sorting configuration from {path}.");
             if (!persist || names.Count == previousCount)
+            {
+                lastRead = original;
+                lastFailure = null;
                 return;
+            }
 
             root["itemTypeOrder"] = JsonSerializer.SerializeToNode(names);
             var upgraded = JsonSerializer.SerializeToUtf8Bytes(root, Formatting);
             var backup = Save(upgraded, original);
             lastRead = upgraded;
+            lastFailure = null;
             info($"Added {names.Count - previousCount} categories to {path}. Original saved to {backup}.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or ArgumentException)
         {
             if (!persist) throw;
+            if (lastFailure == ex.Message) return;
+            lastFailure = ex.Message;
             warn($"Could not load or upgrade {path}. Using the in-memory sort order. {ex.Message}");
         }
     }
@@ -147,7 +155,11 @@ internal sealed class SortConfiguration(string path)
             }
             if (!File.ReadAllBytes(path).AsSpan().SequenceEqual(original))
                 throw new IOException("The file changed during the backup.");
-            File.Move(temp, path, overwrite: true);
+            var displaced = temp + ".displaced";
+            File.Replace(temp, path, displaced);
+            if (!File.ReadAllBytes(displaced).AsSpan().SequenceEqual(original))
+                throw new IOException("Concurrent migration edit preserved in " + displaced);
+            File.Delete(displaced);
             return backup;
         }
         finally

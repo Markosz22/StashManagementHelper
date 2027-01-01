@@ -51,6 +51,19 @@ public class Plugin : BasePlugin
         // Initialize Foldables mod compatibility detection
         FoldablesCompatibility.Initialize(Log);
 
+        try
+        {
+            if (Editor.RuleFiles.Recover(SortingStrategy.SortingStrategy.RulesPath, Config.ConfigFilePath))
+            {
+                Config.Reload();
+                Log.LogInfo("Recovered an interrupted settings save.");
+            }
+        }
+        catch (Exception e)
+        {
+            Log.LogError($"Settings recovery failed. Leaving files and inventory untouched. {e}");
+            return;
+        }
         Settings.BindSettings(Config);
         AddComponent<Editor.EditorDriver>();
 #if SMH_DIAGNOSTICS

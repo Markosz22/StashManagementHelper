@@ -128,9 +128,11 @@ internal static partial class RuleWindow
 
     private static void Save()
     {
+        var saved = false;
         try
         {
             session.Save();
+            saved = true;
             summary = null;
             session = new EditorSession();
             message = Current.Mode == SortEnum.Custom ? "Rules saved. Use Sort in your stash to apply them."
@@ -139,7 +141,7 @@ internal static partial class RuleWindow
         }
         catch (Exception e)
         {
-            message = "Save failed. " + e.Message;
+            message = (saved ? "Rules saved. Reopen failed. " : "Save failed. ") + e.Message;
             ItemManager.Logger.LogError("[Editor] " + e);
         }
         redraw = true;
