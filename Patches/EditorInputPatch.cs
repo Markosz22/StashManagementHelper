@@ -14,5 +14,20 @@ public class EditorInputPatch : ModulePatch
         AccessTools.Method(typeof(InputNode), nameof(InputNode.TranslateInput));
 
     [PatchPrefix]
-    private static bool Prefix() => !RuleWindow.CapturesInput;
+    private static bool Prefix()
+    {
+        var captured = RuleWindow.CapturesInput;
+#if SMH_DIAGNOSTICS
+        if (captured != lastCapture)
+        {
+            lastCapture = captured;
+            SortTrace.Event($"EditorInput captured={captured}");
+        }
+#endif
+        return !captured;
+    }
+
+#if SMH_DIAGNOSTICS
+    private static bool lastCapture;
+#endif
 }

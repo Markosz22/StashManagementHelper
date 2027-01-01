@@ -55,6 +55,9 @@ namespace StashManagementHelper.Patches
         [PatchPostfix]
         private static void Postfix(GridSortPanel __instance)
         {
+#if SMH_DIAGNOSTICS
+            SortTrace.Event("GridSortPanel.Show");
+#endif
             if (__instance == null)
             {
                 Debug.LogWarning("[GridSortPanelContextPatch] Instance is null, cannot proceed with Postfix.");
@@ -207,8 +210,8 @@ namespace StashManagementHelper.Patches
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             CreateToolButton("Edit sorting rules", () => Editor.RuleWindow.Open(false, _sortPanel._item));
-            CreateMenuButton("Sort by Trader Value", () => { SwapFlags("Value"); DestroyCustomMenu(); });
-            CreateMenuButton("Sort by Item Weight", () => { SwapFlags("Weight"); DestroyCustomMenu(); });
+            CreateMenuButton("Sort by Trader Value", () => { QuickSort("Value"); DestroyCustomMenu(); });
+            CreateMenuButton("Sort by Item Weight", () => { QuickSort("Weight"); DestroyCustomMenu(); });
 
             _customMenu.SetActive(true);
         }
@@ -409,38 +412,16 @@ namespace StashManagementHelper.Patches
             txtRt.offsetMax = Vector2.zero;
         }
 
-        /// <summary>
-        /// Temporarily changes the sorting options and triggers the sort.
-        /// </summary>
-        /// <param name="mode">The sort mode to apply ("Value" or "Weight").</param>
-        private static void SwapFlags(string mode)
+        private static void QuickSort(string mode)
         {
-            Settings.BackupSortOptions();
-
+            if (_sortPanel == null || SortCommand.Busy) return;
+            var previous = PanelSort.Request;
             try
             {
-                Settings.ContainerSize.Value = SortOptions.None;
-                Settings.CellSize.Value = SortOptions.None;
-                Settings.ItemType.Value = SortOptions.None;
-                Settings.Weight.Value = (mode == "Weight") ? (SortOptions.Enabled | SortOptions.Descending) : SortOptions.None;
-                Settings.TraderValue.Value = (mode == "Value") ? (SortOptions.Enabled | SortOptions.Descending) : SortOptions.None;
-
-                // Call Sort() directly. Invoking the button runs ButtonClickHandler, which in 4.1
-                // opens a confirmation dialog — cancelling that dialog never restored these flags.
-                if (_sortPanel == null)
-                {
-                    Debug.LogWarning("[GridSortPanelContextPatch] Sort panel reference is null; restoring sort options.");
-                    Settings.RestoreSortOptions();
-                    return;
-                }
-
+                PanelSort.Request = mode;
                 _sortPanel.Sort();
             }
-            catch (Exception ex)
-            {
-                Settings.RestoreSortOptions();
-                Debug.LogError("[GridSortPanelContextPatch] Failed to run context-menu sort: " + ex);
-            }
+            finally { PanelSort.Request = previous; }
         }
 
         [GameClass]

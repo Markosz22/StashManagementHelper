@@ -43,6 +43,9 @@ internal sealed class StashSnapshot
 
     private StashSnapshot(Grid grid)
     {
+#if SMH_DIAGNOSTICS
+        using var phase = new SortTrace.Phase("capture");
+#endif
         this.grid = grid;
         var config = Engine.ReadSnapshot();
         var timer = System.Diagnostics.Stopwatch.StartNew();
@@ -77,6 +80,9 @@ internal sealed class StashSnapshot
 
     public bool Changed()
     {
+#if SMH_DIAGNOSTICS
+        using var phase = new SortTrace.Phase("change-scan");
+#endif
         if (grid == null || Source.Layout != StashCapture.Options(grid) || Source.Merge != Settings.MergeItems.Value ||
             Source.StackFirst != StashCapture.StackBeforeSort() || grid.ItemCollection.Count != items.Count) return true;
         foreach (var p in Source.Items)

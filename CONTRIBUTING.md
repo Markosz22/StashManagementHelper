@@ -4,6 +4,8 @@ For installation and player settings, see the [README](README.md). For a sorting
 
 ## Build and test
 
+For reproducible Release and diagnostic builds, see the [Stage 1 baseline](docs/Stage-1-baseline.md).
+
 Run these commands from the repository root with the .NET 10 SDK. No game installation or player profile is required.
 
 ```sh

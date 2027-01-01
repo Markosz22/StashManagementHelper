@@ -18,7 +18,7 @@ public static class SortingStrategy
         Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? string.Empty, "customSortConfig.json"));
 
     public static ItemList SortItems(this ItemList items)
-        => Settings.SortingStrategy.Value == SortEnum.Custom
+        => Settings.QuickMode != null || Settings.SortingStrategy.Value == SortEnum.Custom
             ? items.SortByCustomOrder()
             : items;
 
@@ -38,12 +38,18 @@ public static class SortingStrategy
             TraderExtensions.RefreshSupplyData();
         var keyFor = KeyReader(Config, criteria);
         var keyed = new (Item Item, SortKey Key)[source.Count];
+#if SMH_DIAGNOSTICS
+        using (new SortTrace.Phase("native-keys"))
+#endif
         for (var i = 0; i < source.Count; i++)
         {
             var item = source[i];
             keyed[i] = (item, keyFor(item));
         }
 
+#if SMH_DIAGNOSTICS
+        using var phase = new SortTrace.Phase("rank-and-export");
+#endif
         return [.. SortKey.Order(keyed, criteria)];
     }
 
@@ -51,6 +57,7 @@ public static class SortingStrategy
 
     internal static List<(string Type, bool Descending)> ActiveCriteria(SortConfiguration config)
     {
+        if (Settings.QuickMode is { } mode) return [(mode, true)];
         var criteria = new List<(string Type, bool Descending)>();
         foreach (var type in config.Criteria)
         {

@@ -8,45 +8,30 @@ using StashManagementHelper.Helpers;
 
 namespace StashManagementHelper.Patches;
 
+// The typed EFT operation belongs to the caller. Even a non-simulated call
+// can be vetoed or discarded. Only scope ranking and placement here.
 public class SortPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(ItemManipulator), nameof(ItemManipulator.Sort));
 
     [PatchPrefix]
-    private static void SortItem(CompoundItem sortedItem, InventoryController controller, bool simulate)
+    internal static void SortItem(CompoundItem sortedItem, bool simulate, ref bool __runOriginal, out bool __state)
     {
-        try
-        {
-            // Always apply inside the stash (including nested backpacks/rigs). The toggle only
-            // covers containers outside it — equipped gear, inventory, etc.
-            if (!Settings.SortOtherContainers.Value && !ItemManager.IsItemInStash(sortedItem))
-            {
-                ItemManager.Logger.LogDebug($"Skipping custom sorting in {sortedItem.Template._name} - not inside stash");
-                return;
-            }
-
-            Settings.Sorting = true;
-
-            if (Settings.MergeItems.Value)
-            {
-                ItemManager.MergeItems(sortedItem, controller, simulate);
-            }
-
-            if (Settings.FoldItems.Value)
-            {
-                ItemManager.FoldItems(sortedItem, controller, simulate);
-            }
-        }
-        catch (Exception e)
-        {
-            ItemManager.Logger.LogError(e.ToString());
-        }
+        __state = Settings.Sorting;
+#if SMH_DIAGNOSTICS
+        SortTrace.Begin(simulate, __runOriginal, __state);
+#endif
+        Settings.Sorting = false;
+        if (__runOriginal)
+            Settings.Sorting = Settings.SortOtherContainers.Value || ItemManager.IsItemInStash(sortedItem);
     }
 
-    [PatchPostfix]
-    private static void PatchPostfix()
+    [PatchFinalizer]
+    internal static void Restore(Exception __exception, bool __state)
     {
-        Settings.Sorting = false;
-        Settings.RestoreSortOptions();
+        Settings.Sorting = __state;
+#if SMH_DIAGNOSTICS
+        SortTrace.End(__exception, __state);
+#endif
     }
 }

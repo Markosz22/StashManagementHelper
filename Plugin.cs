@@ -7,12 +7,16 @@ using StashManagementHelper.Patches;
 namespace StashManagementHelper;
 
 [BepInPlugin(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
+[BepInDependency("com.tyfon.uifixes", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("com.ozen.foldables", BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
 {
     public override void Load()
     {
         ItemManager.Logger = Log;
+#if SMH_DIAGNOSTICS
+        SortTrace.Initialize();
+#endif
 
         // Initialize Foldables mod compatibility detection
         FoldablesCompatibility.Initialize(Log);
@@ -24,6 +28,8 @@ public class Plugin : BasePlugin
         new FindFreeSpacePatch().Enable();
         new ItemListSortPatch().Enable();
         new SortPatch().Enable();
+        new StackOriginPatch().Enable();
+        PanelSort.Install();
         new GridSortPanelContextPatch().Enable();
         new EditorInputPatch().Enable();
 

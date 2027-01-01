@@ -122,6 +122,9 @@ internal static partial class RuleWindow
 
     private static void Render()
     {
+#if SMH_DIAGNOSTICS
+        using var phase = new SortTrace.Phase("render-inclusive");
+#endif
         redraw = false;
         used = 0;
         hints.Clear();

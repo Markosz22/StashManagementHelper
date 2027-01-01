@@ -103,6 +103,9 @@ internal static partial class RuleWindow
         {
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
             if (IsLive) source = live.ForRules(Current);
+#if SMH_DIAGNOSTICS
+            using (new SortTrace.Phase("evaluate"))
+#endif
             result = source.Evaluate(Current);
             var elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(start);
             ItemManager.Logger.LogDebug($"[Editor] Evaluated {source.Items.Length} items in {elapsed.TotalMilliseconds:F2} ms.");

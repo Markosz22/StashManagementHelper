@@ -16,7 +16,14 @@ namespace StashManagementHelper.Editor;
 [GameClass]
 public partial class EditorDriver : MonoBehaviour
 {
-    private void Update() => RuleWindow.Tick();
+    private void Update()
+    {
+#if SMH_DIAGNOSTICS
+        SortTrace.Poll();
+#endif
+        SortCommand.Tick();
+        RuleWindow.Tick();
+    }
 }
 
 // Keep the driver free of managed state. UI and drafts live only while the modal is open.

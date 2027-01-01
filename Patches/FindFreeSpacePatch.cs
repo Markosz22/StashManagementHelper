@@ -31,6 +31,9 @@ public class FindFreeSpacePatch : ModulePatch
             return true;
         }
 
+#if SMH_DIAGNOSTICS
+        using var phase = new SortTrace.Phase("FindFreeSpace");
+#endif
         if (!__instance.CanAccept(item))
         {
             __result = null;

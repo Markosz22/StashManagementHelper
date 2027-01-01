@@ -21,6 +21,9 @@ public class ItemListSortPatch : ModulePatch
     private static void PatchPostfix(ref List<Item> __result)
     {
         var shouldSort = Settings.Sorting;
+#if SMH_DIAGNOSTICS
+        SortTrace.Event($"ItemListSort.postfix sorting={shouldSort}");
+#endif
 
         // Check if we should apply sorting for traders
         if (!shouldSort && Settings.SortTraders.Value)

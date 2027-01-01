@@ -68,7 +68,8 @@ internal static class StashCapture
             var name = key.ItemType < 0 ? "Unknown" : config.Types[key.ItemType].ToString();
             var fold = movable ? FoldedSize(item, size) : null;
             var merge = movable && item.StackMaxSize > 1 && item.Owner != null
-                ? $"{item.StringTemplateId}:{item.SpawnedInSession}" : null;
+                && Patches.StackOriginPatch.Read(item) is bool raid
+                ? $"{item.StringTemplateId}:{raid}:{item.SpawnedInSession}:{item.MarkedAsSpawnedInSession}" : null;
             return new Piece(item.Id, $"{name} · {item.Template._name}", key, size.X, size.Y,
                 new Cell(location.x, location.y, location.r == ItemRotation.Vertical), !movable,
                 item.StackObjectsCount, item.StackMaxSize, merge, fold);
@@ -78,7 +79,7 @@ internal static class StashCapture
     internal static string[] ReadNativeOrder(Grid grid, Piece[] before)
     {
         // Only sort a separate list. Never invoke ItemManipulator.Sort or change live flags.
-        if (Settings.Sorting) throw new InvalidOperationException("Wait for the current sort to finish.");
+        if (Settings.Sorting || Helpers.SortCommand.Busy) throw new InvalidOperationException("Wait for the current sort to finish.");
         var ids = before.Where(p => !p.Fixed).Select(p => p.Id).ToHashSet();
         if (ids.Count < 2) return ids.ToArray();
         var input = new ItemList();

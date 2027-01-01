@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using BepInEx.Configuration;
 using StashManagementHelper.Helpers;
 using StashManagementHelper.SortingStrategy;
@@ -13,7 +12,9 @@ public static class Settings
 
     public static bool Sorting = false;
 
-    private static Dictionary<string, SortOptions> _backup;
+#nullable enable annotations
+    internal static string? QuickMode;
+#nullable restore annotations
 
     public static ConfigEntry<SortEnum> SortingStrategy { get; set; }
     public static ConfigEntry<bool> FoldItems { get; set; }
@@ -31,33 +32,6 @@ public static class Settings
     public static ConfigEntry<SortOptions> ItemType { get; set; }
     public static ConfigEntry<SortOptions> Weight { get; set; }
     public static ConfigEntry<SortOptions> TraderValue { get; set; }
-
-    public static void BackupSortOptions()
-    {
-        _backup = new Dictionary<string, SortOptions>
-        {
-            { "ContainerSize", ContainerSize.Value },
-            { "CellSize", CellSize.Value },
-            { "ItemType", ItemType.Value },
-            { "Weight", Weight.Value },
-            { "Value", TraderValue.Value },
-        };
-    }
-
-    public static void RestoreSortOptions()
-    {
-        if (_backup == null)
-        {
-            return;
-        }
-
-        ContainerSize.Value = _backup["ContainerSize"];
-        CellSize.Value = _backup["CellSize"];
-        ItemType.Value = _backup["ItemType"];
-        Weight.Value = _backup["Weight"];
-        TraderValue.Value = _backup["Value"];
-        _backup = null;
-    }
 
     public static void BindSettings(ConfigFile config)
     {

@@ -6,6 +6,7 @@
 		<Description>Stash Management Helper</Description>
 		<Version>0.5.1</Version>
 		<LangVersion>latest</LangVersion>
+		<DefineConstants Condition="'$(SmhDiagnostics)' == 'true'">$(DefineConstants);SMH_DIAGNOSTICS</DefineConstants>
 		<BepInExPluginGuid>com.markosz.stashmanagementhelper</BepInExPluginGuid>
 		<BepInExPluginName>Markosz-StashManagementHelper</BepInExPluginName>
 	</PropertyGroup>
@@ -18,7 +19,7 @@
 		<PackageReference Include="SPTushonka.Modules" Version="5.0.0" IncludeAssets="compile" PrivateAssets="all" />
 	</ItemGroup>
 
-	<Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(PluginsPath)' != ''">
+	<Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(PluginsPath)' != '' and '$(SmhDiagnostics)' != 'true'">
 		<MakeDir Directories="$(PluginsPath)\StashManagementHelper" />
 		<Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginsPath)\StashManagementHelper" />
 	</Target>
