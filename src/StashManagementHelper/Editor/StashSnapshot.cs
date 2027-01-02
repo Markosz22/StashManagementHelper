@@ -19,13 +19,24 @@ internal sealed class StashSnapshot
     private readonly Dictionary<string, Item> items;
     private readonly Dictionary<string, ItemIcon?> icons = new();
     private readonly PreviewPrices prices;
+    private readonly nint session = TraderExtensions.CurrentSession;
+    private Quotes? quotes;
+    private bool failed;
     public PreviewSource Source { get; private set; }
 
-    public PreviewSource ForRules(Rules rules) => Source = prices.ForRules(Source, rules);
+    public PreviewSource ForRules(Rules rules)
+    {
+        Source = prices.ForRules(Source, rules);
+#if SMH_DIAGNOSTICS
+        if (rules.Priority.Any(r => r.Enabled && r.Id == "Value"))
+            SortTrace.Event($"preview prices={Source.PricesAvailable}");
+#endif
+        return Source;
+    }
 
     public double? InspectPrice(Piece piece)
     {
-        if (Source.PricesAvailable) return piece.Key.Value;
+        if (Source.PricesAvailable && !piece.Fixed) return piece.Key.Value;
         var original = Source.Items.First(p => p.Id == piece.Id);
         return prices.Price(piece.Id) * piece.Count / original.Count;
     }
@@ -50,14 +61,19 @@ internal sealed class StashSnapshot
         this.grid = grid;
         var config = Engine.ReadSnapshot();
         var timer = System.Diagnostics.Stopwatch.StartNew();
-        var pieces = StashCapture.Capture(grid, Engine.KeyReader(config, [], true), config);
+        var pieces = StashCapture.Capture(grid, item => Engine.CreateSortKey(item, config, true, 0), config);
         items = grid.Items.ToDictionary(i => i.Id);
-        var reader = new Lazy<Func<Item, double>?>(Engine.PriceReader);
         prices = new PreviewPrices(id =>
         {
-            try { return reader.Value?.Invoke(items[id]); }
+            try
+            {
+                if (session == 0 || (quotes == null && session != TraderExtensions.CurrentSession)) { failed = true; return null; }
+                quotes ??= new Quotes();
+                return quotes.Read(items[id]);
+            }
             catch (Exception e)
             {
+                failed = true;
                 ItemManager.Logger.LogWarning("[Editor] Price unavailable: " + e.Message);
                 return null;
             }
@@ -79,12 +95,25 @@ internal sealed class StashSnapshot
         ItemManager.Logger.LogInfo($"[Editor] Captured {pieces.Length} items in {timer.ElapsedMilliseconds} ms.");
     }
 
+    // Called on the existing five-second editor timer, including F12 opens.
+    // A changed generation expires both successful and failed inspector reads.
+    public bool RefreshPrices()
+    {
+        if (quotes == null && !failed) return false;
+        if (!failed && quotes != null && !quotes.Changed()) return false;
+        prices.Invalidate();
+        quotes = null;
+        failed = false;
+        Source = Source with { PricesAvailable = false };
+        return true;
+    }
+
     public bool Changed()
     {
 #if SMH_DIAGNOSTICS
         using var phase = new SortTrace.Phase("change-scan");
 #endif
-        if (grid == null || Source.Layout != StashCapture.Options(grid) || Source.Merge != Settings.MergeItems.Value ||
+        if (session != TraderExtensions.CurrentSession || grid == null || Source.Layout != StashCapture.Options(grid) || Source.Merge != Settings.MergeItems.Value ||
             Source.StackFirst != StashCapture.StackBeforeSort() || grid.ItemCollection.Count != items.Count) return true;
         foreach (var p in Source.Items)
         {

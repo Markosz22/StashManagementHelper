@@ -23,6 +23,7 @@ internal sealed record PreviewSource(Layout Layout, Piece[] Items, Category[] Ty
         // The visible order already incorporates legacy descending category settings.
         var criteria = rules.Priority.Where(r => r.Enabled)
             .Select(r => (r.Id, Descending: r.Id != "ItemType" && r.Descending)).ToList();
+        var omitted = !PricesAvailable && Pricing.OmitValue(criteria);
         var order = rules.Categories;
         var mapped = Items.Select(item =>
         {
@@ -34,7 +35,7 @@ internal sealed record PreviewSource(Layout Layout, Piece[] Items, Category[] Ty
         }).ToArray();
         var prediction = criteria.Count == 0 ? null :
             Simulation.Predict(Layout, mapped, criteria, Native, StackFirst, Merge);
-        return new(mapped, prediction, criteria);
+        return new(mapped, prediction, criteria, omitted);
     }
 
     internal static PreviewSource Sample(bool flip, bool rotate, int skip)
@@ -71,7 +72,7 @@ internal sealed record PreviewSource(Layout Layout, Piece[] Items, Category[] Ty
     }
 }
 
-internal sealed record PreviewResult(Piece[] Before, Prediction? After, List<(string Id, bool Descending)> Criteria)
+internal sealed record PreviewResult(Piece[] Before, Prediction? After, List<(string Id, bool Descending)> Criteria, bool ValueOmitted = false)
 {
     // Only identify a merge destination when exactly one compatible stack grew.
     public Piece? Survivor(string id)

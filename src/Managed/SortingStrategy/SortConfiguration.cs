@@ -21,6 +21,9 @@ internal sealed class SortConfiguration(string path)
     public string[] Criteria { get; private set; } = DefaultCriteria;
     public List<ItemType> Types { get; private set; } = [.. ItemTypes.DefaultOrder];
 
+    // Reload replaces these collections. An in-flight command keeps the prior generation.
+    internal SortConfiguration Snapshot() => new(path) { Criteria = Criteria, Types = Types };
+
     public SortConfiguration ReadSnapshot(Action<string> warn)
     {
         var snapshot = new SortConfiguration(path);

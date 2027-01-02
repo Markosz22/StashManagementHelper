@@ -31,6 +31,7 @@ internal sealed class SortCommand(GridSortPanel panel, CompoundItem container,
     private bool observedPending;
 #endif
     private int steps;
+    private SortRequest? request;
     private string? sourceId, targetId;
     private int remaining, expected;
     private nint gridPointer;
@@ -101,8 +102,15 @@ internal sealed class SortCommand(GridSortPanel panel, CompoundItem container,
             task = null;
             if (result != Outcome.Success || placing) { Stop(result); return; }
             if (!abandoned && !Confirmed()) { Stop(Outcome.Unknown); return; }
+            if (!abandoned) request?.Invalidate(sourceId, targetId!);
         }
         if (abandoned || ++steps > 4096) { Stop(Outcome.Canceled); return; }
+        if (steps == 1)
+        {
+            try { request = SortRequest.Prepare(container, mode); }
+            catch (Exception ex) { Stop(Outcome.LocalRejection, ex); return; }
+            if (request is { Blocked: true }) { Stop(Outcome.LocalRejection, warned: true); return; }
+        }
         if (merge && TryMerge()) return;
         if (fold && TryFold()) return;
 
@@ -110,7 +118,9 @@ internal sealed class SortCommand(GridSortPanel panel, CompoundItem container,
 #if SMH_DIAGNOSTICS
         SortTrace.Event($"panel placement mode={mode}");
 #endif
-        Submit(SortScope.Place(container, controller, mode));
+        var operation = SortScope.Place(container, controller, mode, request);
+        if (request is { Blocked: true }) { Stop(Outcome.LocalRejection, warned: true); return; }
+        Submit(operation);
     }
 
     private bool Eligible(Item item) =>
@@ -212,13 +222,13 @@ internal sealed class SortCommand(GridSortPanel panel, CompoundItem container,
         if (task == null) Stop(Outcome.Unknown);
     }
 
-    private void Stop(Outcome result, Exception? error = null)
+    private void Stop(Outcome result, Exception? error = null, bool warned = false)
     {
 #if SMH_DIAGNOSTICS
         SortTrace.Event($"panel end result={result} placing={placing}");
 #endif
         if (result is Outcome.Unknown or Outcome.Fault || (result == Outcome.Canceled && task != null)) uncertainSession = session;
-        if (result != Outcome.Success)
+        if (!warned && result != Outcome.Success)
             ItemManager.Logger.LogError($"Sort stopped ({result}). Check inventory before sorting again. {error}");
         try
         {

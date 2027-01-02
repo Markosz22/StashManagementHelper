@@ -4,7 +4,10 @@
     <Nullable>annotations</Nullable>
     <DefineConstants>$(DefineConstants);SMH_DIAGNOSTICS</DefineConstants>
   </PropertyGroup>
+  <Import Project="../../src/Managed/Managed.projitems" />
   <ItemGroup>
+    <Compile Include="../../src/StashManagementHelper/Helpers/SortRequest.cs" />
+    <Compile Include="../../src/StashManagementHelper/Helpers/TraderExtensions.cs" />
     <Compile Include="../../src/StashManagementHelper/Helpers/SortTrace.cs" />
     <Compile Include="../../src/StashManagementHelper/Helpers/ItemManager.cs" />
     <Compile Include="../../src/StashManagementHelper/Helpers/SortCommand.cs" />

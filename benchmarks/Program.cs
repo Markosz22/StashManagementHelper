@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using StashManagementHelper.SortingStrategy;
 using StashManagementHelper.Preview;
 using StashManagementHelper.Editor;
@@ -20,17 +21,50 @@ var stash = source with
     Layout = new(10, 72, 0, false, true), Items = items, Native = items.Select(p => p.Id).ToArray()
 };
 
-void Evaluate(int count)
+// The same harness runs against the Stage 5 managed sources. Prices are
+// deterministic stand-ins, excluding EFT calls, server time and rendering.
+stash = stash with { PricesAvailable = false };
+var value = rules with { Priority = [new("Value", SortOptions.Enabled | SortOptions.Descending)] };
+var mixed = value with { Priority = [.. value.Priority, new("Weight", SortOptions.Enabled)] };
+int reads = 0;
+double? Read(string id)
 {
-    for (int i = 0; i < count; i++)
-        stash.Evaluate(i % 2 == 0 ? first : rules);
+    reads++;
+    return 100 + id[^1] - '0';
 }
+var cache = new PreviewPrices(Read);
+var priced = cache.ForRules(stash, value);
+if (!priced.PricesAvailable || reads != items.Length) throw new InvalidOperationException("Bad price fixture");
 
-Evaluate(32);
-const int iterations = 256;
-long start = System.Diagnostics.Stopwatch.GetTimestamp();
-long bytes = GC.GetAllocatedBytesForCurrentThread();
-Evaluate(iterations);
-long allocated = GC.GetAllocatedBytesForCurrentThread() - bytes;
-var elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(start);
-Console.WriteLine($"720 items, {iterations} edits, {elapsed.TotalMilliseconds / iterations:F3} ms and {allocated / iterations:N0} bytes per evaluation");
+Measure("edit", i => stash.Evaluate(i % 2 == 0 ? first : rules), 0);
+Measure("value-off", _ => new PreviewPrices(Read).ForRules(stash, rules), 0);
+Measure("fresh-quotes", _ => new PreviewPrices(Read).ForRules(stash, value), items.Length);
+Measure("cached-edit", i =>
+{
+    var draft = i % 2 == 0 ? mixed : value;
+    return cache.ForRules(priced, draft).Evaluate(draft);
+}, 0);
+
+void Measure(string name, Func<int, object> operation, int expectedReads)
+{
+    const int iterations = 256;
+    const int batches = 11;
+    var times = new double[batches];
+    var allocations = new long[batches];
+    object? last = null;
+    for (int i = 0; i < 128; i++) last = operation(i);
+    for (int batch = 0; batch < batches; batch++)
+    {
+        reads = 0;
+        long bytes = GC.GetAllocatedBytesForCurrentThread();
+        long start = Stopwatch.GetTimestamp();
+        for (int i = 0; i < iterations; i++) last = operation(i);
+        times[batch] = Stopwatch.GetElapsedTime(start).TotalMicroseconds / iterations;
+        allocations[batch] = (GC.GetAllocatedBytesForCurrentThread() - bytes) / iterations;
+        if (reads != expectedReads * iterations) throw new InvalidOperationException(name);
+    }
+    GC.KeepAlive(last);
+    Array.Sort(times);
+    Array.Sort(allocations);
+    Console.WriteLine($"{name} median-us={times[batches/2]:F3} median-bytes={allocations[batches/2]} reads={expectedReads}");
+}

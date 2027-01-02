@@ -51,7 +51,6 @@ src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static EFT
 src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static PreviewResult result;
 src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static PreviewSource sample, source;
 src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static PreviewSource sample, source;
-src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static Rules evaluated;
 src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static StashSnapshot live;
 src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static string chosen, second, hovered, failure;
 src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static string chosen, second, hovered, failure;
@@ -59,8 +58,6 @@ src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static str
 src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 private static string chosen, second, hovered, failure;
 src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 public string Primary, Secondary;
 src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8618 public string Primary, Secondary;
-src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 evaluated = null;
-src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 evaluated = null;
 src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 failure = null;
 src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 hovered = null;
 src/StashManagementHelper/Editor/RuleWindow.Preview.cs CS8625 hovered = null;

@@ -23,6 +23,7 @@ public partial class EditorDriver : MonoBehaviour
 #if SMH_DIAGNOSTICS
         SortTrace.Poll();
 #endif
+        TraderExtensions.Poll();
         SortCommand.Tick();
         Patches.GridSortPanelContextPatch.Tick();
         if (RuleWindow.Available) RuleWindow.Tick();

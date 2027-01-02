@@ -16,7 +16,9 @@ internal static partial class RuleWindow
     private static StashSnapshot live;
     private static PreviewSource sample, source;
     private static PreviewResult result;
-    private static Rules evaluated;
+#nullable enable annotations
+    private static Rules? evaluated;
+#nullable restore annotations
     private static bool compareNext, follow;
     private static string chosen, second, hovered, failure;
     private static int highlightedCategory;
@@ -171,6 +173,12 @@ internal static partial class RuleWindow
             try
             {
                 if (live == null || live.Changed()) Refresh();
+                else if (IsLive && live.RefreshPrices())
+                {
+                    source = live.Source;
+                    evaluated = null;
+                    redraw = true;
+                }
             }
             catch { Refresh(); }
         }
@@ -305,6 +313,9 @@ internal static partial class RuleWindow
     private static string PreviewNote()
     {
         if (failure != null) return failure;
+        if (result.ValueOmitted) return result.After == null
+            ? "Trader rates unavailable. Value-only sort paused. No items will move."
+            : "Trader rates unavailable. Skipping Value and using the other rules.";
         if (result.After == null) return "No active rules. EFT will determine the order.";
         if (!IsLive) return null;
         var reasons = new List<string>();

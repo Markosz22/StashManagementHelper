@@ -13,20 +13,22 @@ internal enum SortMode { Normal, Weight, Value }
 internal sealed class SortScope : IDisposable
 {
     [ThreadStatic] private static SortScope? current;
-    [ThreadStatic] private static (nint Item, nint Controller, SortMode Mode) next;
+    [ThreadStatic] private static (nint Item, nint Controller, SortMode Mode, SortRequest? Request) next;
 
     private readonly SortScope? parent;
     private readonly CompoundItem? target;
     internal static bool Active => current?.target != null;
     internal static bool Inside => current != null;
     internal static SortMode Mode => current?.mode ?? SortMode.Normal;
+    internal static SortRequest? Request => current?.order;
+    private readonly SortRequest? order;
     private readonly SortMode mode;
     private nint lastGrid;
 
-    internal static OperationResult Place(CompoundItem item, InventoryController controller, SortMode mode)
+    internal static OperationResult Place(CompoundItem item, InventoryController controller, SortMode mode, SortRequest? order = null)
     {
         var saved = next;
-        next = (item.Pointer, controller.Pointer, mode);
+        next = (item.Pointer, controller.Pointer, mode, order);
         try { return ItemManipulator.Sort(item, controller, false); }
         finally { next = saved; }
     }
@@ -41,7 +43,10 @@ internal sealed class SortScope : IDisposable
         {
             target = item;
             if (!simulate && request.Item == item.Pointer && request.Controller == controller?.Pointer)
+            {
                 mode = request.Mode;
+                order = request.Request;
+            }
         }
         current = this;
     }

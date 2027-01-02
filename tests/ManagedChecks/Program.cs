@@ -332,5 +332,42 @@ internal static class RegressionTests
             calls == source.Items.Length, "Toggling value repriced the same stash.");
         var missing = new PreviewPrices(id => id == source.Items[1].Id ? null : 100);
         Check(ReferenceEquals(missing.ForRules(source, byValue), source), "Partial prices leaked into ranking.");
+        var paused = source.Evaluate(byValue);
+        Check(paused.ValueOmitted && paused.After == null && paused.Criteria.Count == 0,
+            "Value-only preview predicted an unavailable sort.");
+        var weight = byValue with { Priority = [new("Weight", SortOptions.Enabled | SortOptions.Descending)] };
+        var mixed = byValue with { Priority = [.. byValue.Priority, .. weight.Priority] };
+        var fallback = source.Evaluate(mixed);
+        Check(fallback.ValueOmitted && fallback.Criteria.SequenceEqual(weight.Priority.Select(r => (r.Id, r.Descending))) &&
+              fallback.After!.Items.SequenceEqual(source.Evaluate(weight).After!.Items) &&
+              fallback.Decision(fallback.Before[0], fallback.Before[1]) != "Value",
+            "Fallback changed weight order or comparison.");
+        var fixedSource = source with
+        {
+            Items = source.Items.Select((p, i) => p with { Fixed = i == 1 }).ToArray()
+        };
+        missing.Invalidate();
+        Check(missing.ForRules(fixedSource, byValue).PricesAvailable, "A fixed item disabled movable quotes.");
+
+        double? price = null;
+        var retry = new PreviewPrices(_ => price);
+        Check(!retry.ForRules(source, byValue).PricesAvailable, "Failed lookup produced a price.");
+        price = 250;
+        retry.Invalidate();
+        Check(retry.ForRules(source, byValue).PricesAvailable, "Recovery did not retry failed prices.");
+        price = 400;
+        retry.Invalidate();
+        Check(retry.Price(source.Items[0].Id) == 400, "A stale success survived a revision.");
+
+        var best = new BestOffer();
+        Dictionary<string, double> rates = new() { ["USD"] = 95, ["EUR"] = 110 };
+        Check(best.Value == 0 && best.Include(0, null, rates) &&
+              best.Include(100, BestOffer.Roubles, rates) && best.Value == 100 &&
+              best.Include(2, "USD", rates) && best.Include(1, "EUR", rates) && best.Value == 190,
+            "Offer conversion or no-offer handling failed.");
+        Check(!best.Include(1, "absent", rates) && !best.Include(1, null, rates),
+            "A missing conversion defaulted to RUB.");
+        foreach (var rate in new[] { -1d, 0, double.NaN, double.PositiveInfinity })
+            Check(!best.Include(1, "bad", new() { ["bad"] = rate }), "Invalid rate accepted.");
     }
 }

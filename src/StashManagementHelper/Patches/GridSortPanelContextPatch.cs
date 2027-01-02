@@ -40,7 +40,9 @@ namespace StashManagementHelper.Patches
 #if SMH_DIAGNOSTICS
             SortTrace.Event("GridSortPanel.Show");
 #endif
-            TraderExtensions.RefreshSupplyData();
+            if (Settings.SortingStrategy.Value == SortEnum.Custom &&
+                Settings.TraderValue.Value.HasFlag(SortOptions.Enabled))
+                TraderExtensions.RefreshSupplyData();
             if (owner == __instance) DestroyCustomMenu();
             for (var i = bindings.Count - 1; i >= 0; i--)
                 if (bindings[i].Panel == __instance) Detach(i);
@@ -58,6 +60,7 @@ namespace StashManagementHelper.Patches
                 owner = __instance;
                 item = owner._item.Pointer;
                 controller = owner._controller.Pointer;
+                if (Settings.SortingStrategy.Value == SortEnum.Custom) TraderExtensions.RefreshSupplyData();
                 try { ShowCustomMenu(pointer, owner); }
                 catch (Exception e)
                 {

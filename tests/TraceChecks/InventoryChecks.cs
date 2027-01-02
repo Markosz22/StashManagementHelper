@@ -107,6 +107,16 @@ static class InventoryChecks
         Check(!SortCommand.Busy, "Busy panel accepted");
         panel._inProgress = false;
 
+        PricingChecks.Run(panel);
+        foreach (var mode in new[] { SortMode.Value, SortMode.Normal })
+        {
+            SortCommand.Start(panel, mode);
+            SortCommand.Tick();
+            Check(!SortCommand.Busy && !panel.Progress && controller.Calls.Count == 0,
+                "Missing price allowed preparation or placement");
+        }
+        SortingStrategy.Normal = [];
+
         void Begin(GameTask? task)
         {
             ClientAppUtils.Session++;

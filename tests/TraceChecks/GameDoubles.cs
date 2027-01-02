@@ -91,6 +91,9 @@ namespace StashManagementHelper.Configuration
     sealed record Option(bool Value);
     static class Settings
     {
+        public static readonly Mode SortingStrategy = new(StashManagementHelper.SortingStrategy.SortEnum.Custom);
+        internal sealed record Mode(StashManagementHelper.SortingStrategy.SortEnum Value);
+        public static Option CountSingleUseCapacity = new(false);
         public static Option SortTraders = new(false);
         public static Option MergeItems = new(true), FoldItems = new(true),
             FoldItemsWithContents = new(false), SortOtherContainers = new(false);
@@ -126,11 +129,13 @@ namespace EFT.UI.DragAndDrop
 }
 namespace SPTushonka.Reflection.Utils
 {
-    public class ClientAppUtils
+    public class ClientAppUtils : EFT.IEftSession
     {
         public static ClientAppUtils GetMainApp() => new();
         public ClientAppUtils GetClientBackEndSession() => this;
-        public nint Pointer => Session;
+        public override nint Pointer => Session;
+        public override EFT.Trading.Trader[] Traders => CurrentTraders;
+        public static EFT.Trading.Trader[] CurrentTraders = [];
         public static nint Session = 1;
     }
 }

@@ -46,6 +46,9 @@ internal static partial class RuleWindow
                 _ => $"{Current.Priority.First(r=>r.Id==rule).Name} decides: {Metric(item,rule)} vs {Metric(other,rule)}."
             };
             if (result.After == null) detail = "No enabled rules. EFT sets the order.";
+            if (result.ValueOmitted) detail = result.After == null
+                ? "No trader rates. Value-only sort paused."
+                : "Value skipped (no rates). " + detail;
         }
         else
         {
@@ -55,7 +58,8 @@ internal static partial class RuleWindow
                 $"{item.Count} rounds" : $"×{item.Count}");
             if (item.Key.Weight > 0) values.Add($"{item.Key.Weight:0.##} kg");
             var price = IsLive ? live.InspectPrice(item) : item.Key.Value;
-            if (price > 0) values.Add($"{price:N0} RUB");
+            if (price == null) values.Add("Price unavailable");
+            else if (price > 0) values.Add($"{price:N0} RUB");
             if (item.Fixed) values.Add("Fixed");
             if (item.Position == null) values.Add("No space");
             if (chosen != null && chosen != item.Id) values.Add("Merged");

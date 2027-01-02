@@ -64,6 +64,8 @@ On narrower screens, switch between the **Priority** and **Categories** tabs. Sc
 
 **For a one-time sort**, right-click **Sort** while using the custom strategy. Choose **Sort by Trader Value** or **Sort by Item Weight**. Both put the highest values first. Your next normal sort uses your saved settings.
 
+If a trader offer needs an unavailable exchange rate, the entire sort skips **Trader value** and follows the other enabled rules. If Value is the only rule, including the one-time Trader Value action, the sort stops before merging, folding or moving items. The stash preview checks for updated quotes while the editor is open. Once prices return, start a new sort when ready. The plugin never repeats a canceled sort automatically.
+
 ## Settings
 
 Choose **Default EFT sorting** to keep the game’s item order while using general options like folding and merging. Choose **Custom sorting strategy** to use the criteria below.

@@ -4,9 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using EFT;
 using EFT.InventoryLogic;
-using EFT.Trading;
 using ItemList = Il2CppSystem.Collections.Generic.List<EFT.InventoryLogic.Item>;
 using StashManagementHelper.Configuration;
 using StashManagementHelper.Helpers;
@@ -20,27 +18,23 @@ public static class SortingStrategy
 
     internal static string RulesPath => Config.FilePath;
 
+    internal static SortConfiguration LoadOrder()
+    {
+        Config.Load(ItemManager.Logger.LogInfo, ItemManager.Logger.LogWarning);
+        return Config.Snapshot();
+    }
+
     public static ItemList SortItems(this ItemList items)
-        => Settings.SortingStrategy.Value == SortEnum.Custom
+        => SortScope.Request != null || Settings.SortingStrategy.Value == SortEnum.Custom
             ? items.SortByCustomOrder()
             : items;
 
     private static ItemList SortByCustomOrder(this ItemList source)
     {
-        if (File.Exists(Editor.RuleFiles.Journal(RulesPath))) return source;
-        Config.Load(ItemManager.Logger.LogInfo, ItemManager.Logger.LogWarning);
-
-        if (source.Count <= 1)
-        {
-            return source;
-        }
-
-        var criteria = ActiveCriteria(Config);
-        if (criteria.Count == 0) return source;
-
-        if (criteria.Exists(c => c.Type == "Value"))
-            TraderExtensions.RefreshSupplyData();
-        var keyFor = KeyReader(Config, criteria);
+        if (SortScope.Request == null && File.Exists(Editor.RuleFiles.Journal(RulesPath))) return source;
+        var request = SortScope.Request ?? new SortRequest(SortScope.Mode);
+        var criteria = request.Criteria;
+        if (source.Count <= 1 || criteria.Count == 0) return source;
         var keyed = new (Item Item, SortKey Key)[source.Count];
 #if SMH_DIAGNOSTICS
         using (new SortTrace.Phase("native-keys"))
@@ -48,7 +42,7 @@ public static class SortingStrategy
         for (var i = 0; i < source.Count; i++)
         {
             var item = source[i];
-            keyed[i] = (item, keyFor(item));
+            keyed[i] = (item, request.Key(item));
         }
 
 #if SMH_DIAGNOSTICS
@@ -56,15 +50,16 @@ public static class SortingStrategy
             SortTrace.Event($"Value priced={keyed.Count(pair => pair.Key.Value > 0)} of {keyed.Length} max={keyed.Max(pair => pair.Key.Value)}");
         using var phase = new SortTrace.Phase("rank-and-export");
 #endif
+        if (criteria.Count == 0) return source;
         return [.. SortKey.Order(keyed, criteria)];
     }
 
     internal static SortConfiguration ReadSnapshot() => Config.ReadSnapshot(ItemManager.Logger.LogWarning);
 
-    internal static List<(string Type, bool Descending)> ActiveCriteria(SortConfiguration config)
+    internal static List<(string Type, bool Descending)> ActiveCriteria(SortConfiguration config, SortMode mode)
     {
-        if (SortScope.Mode == SortMode.Weight) return [("Weight", true)];
-        if (SortScope.Mode == SortMode.Value) return [("Value", true)];
+        if (mode == SortMode.Weight) return [("Weight", true)];
+        if (mode == SortMode.Value) return [("Value", true)];
         var criteria = new List<(string Type, bool Descending)>();
         foreach (var type in config.Criteria)
         {
@@ -80,14 +75,7 @@ public static class SortingStrategy
         return criteria;
     }
 
-    internal static System.Func<Item, SortKey> KeyReader(SortConfiguration config, List<(string Type, bool Descending)> criteria,
-        bool? countCrates = null)
-    {
-        var traders = criteria.Exists(c => c.Type == "Value") ? SnapshotTraders() : null;
-        return item => CreateSortKey(item, config, traders, countCrates ?? Settings.CountSingleUseCapacity.Value);
-    }
-
-    private static SortKey CreateSortKey(Item item, SortConfiguration config, List<(Trader Trader, SupplyData? Supply)>? traders, bool countCrates)
+    internal static SortKey CreateSortKey(Item item, SortConfiguration config, bool countCrates, double value)
     {
         var size = item.CalculateCellSize();
         return new SortKey(
@@ -95,7 +83,7 @@ public static class SortingStrategy
             GetItemType(item, config),
             size.X * size.Y,
             item.TotalWeight,
-            traders != null ? GetItemValue(item, traders) : 0d);
+            value);
     }
 
     private static int GetItemType(Item item, SortConfiguration config)
@@ -130,46 +118,5 @@ public static class SortingStrategy
 
         var slots = SortKey.GridCapacity(grids.Select(g => g == null ? default : (g.GridWidth, g.GridHeight)));
         return SortKey.Capacity(slots, item is SingleUseContainer, countCrates);
-    }
-
-    internal static Func<Item, double>? PriceReader()
-    {
-        var traders = SnapshotTraders();
-        return traders.Count == 0 ? null : item => GetItemValue(item, traders);
-    }
-
-    private static List<(Trader Trader, SupplyData? Supply)> SnapshotTraders()
-    {
-        var snapshot = new List<(Trader Trader, SupplyData? Supply)>();
-        foreach (var trader in TraderExtensions.Traders)
-        {
-            snapshot.Add((trader, trader.GetSupplyData()));
-        }
-
-        return snapshot;
-    }
-
-    /// <summary>
-    /// Highest sell-to-trader value in roubles.
-    /// </summary>
-    private static double GetItemValue(Item item, List<(Trader Trader, SupplyData? Supply)> traders)
-    {
-        var best = 0d;
-
-        foreach (var (trader, supply) in traders)
-        {
-            var price = trader.GetUserItemPrice(item);
-            if (!price.HasValue)
-                continue;
-
-            var pd = price.Value;
-            var currencyId = pd.CurrencyId.HasValue ? (string)pd.CurrencyId.Value : null;
-            var course = currencyId != null && supply?.CurrencyCourses.TryGetValue(currencyId, out var c) == true ? c : 1.0;
-
-            var val = pd.Amount * course;
-            if (val > best)
-                best = val;
-        }
-        return best;
     }
 }
