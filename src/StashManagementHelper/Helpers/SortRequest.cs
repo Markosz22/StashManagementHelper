@@ -14,7 +14,8 @@ namespace StashManagementHelper.Helpers;
 internal sealed class SortRequest
 {
     internal readonly List<(string Type, bool Descending)> Criteria;
-    internal readonly SortConfiguration Config;
+    internal SortPlan Plan { get; private set; }
+    private readonly int[]? ranks;
     private Dictionary<string, (int Count, double Price)>? values;
     private bool useValue;
     private readonly bool countCrates = Settings.CountSingleUseCapacity.Value;
@@ -23,9 +24,11 @@ internal sealed class SortRequest
 
     internal SortRequest(SortMode mode)
     {
-        Config = Engine.LoadOrder();
-        Criteria = Engine.ActiveCriteria(Config, mode);
-        useValue = Criteria.Exists(static c => c.Type == "Value");
+        var config = Engine.LoadOrder();
+        Criteria = Engine.ActiveCriteria(config, mode);
+        Plan = new(Criteria);
+        if (Plan.Active.HasFlag(Metrics.ItemType)) ranks = config.Ranks();
+        useValue = Plan.Active.HasFlag(Metrics.Value);
     }
 
     internal static SortRequest? Prepare(CompoundItem container, SortMode mode)
@@ -68,6 +71,7 @@ internal sealed class SortRequest
     private void Omit(string? reason = null)
     {
         if (!Pricing.OmitValue(Criteria)) return;
+        Plan = new(Criteria);
         useValue = false;
         values = null;
         quotes = null;
@@ -91,6 +95,6 @@ internal sealed class SortRequest
         return 0;
     }
 
-    internal SortKey Key(Item item) => Engine.CreateSortKey(item, Config, countCrates,
+    internal SortKey Key(Item item) => MetricReader.Read(item, Plan.Active, ranks, countCrates,
         useValue ? Value(item) : 0);
 }

@@ -49,14 +49,23 @@ internal static class PricingChecks
         item.StackObjectsCount++;
         Check(order.Key(item).Value == 100 * item.StackObjectsCount, "Stale stack value");
         item.StackObjectsCount--;
+        Check(item.Sizes == 0 && item.Matches == 0 && item.Weights == 0, "Value read unrelated metrics");
+        SortingStrategy.Normal = [("ContainerSize", true), ("CellSize", true)];
+        var box = new CompoundItem { Grids = [new(), new()] };
+        var key = new SortRequest(SortMode.Normal).Key(box);
+        Check(key.ContainerSize == 20 && key.CellSize == 6 && box.Sizes == 1 &&
+            box.Matches == 0 && box.Weights == 0, "Default metrics");
+        SortingStrategy.Normal = [("ItemType", true)];
+        Check(new SortRequest(SortMode.Normal).Key(box).ItemType == 0 && box.Matches == 1 &&
+            box.Sizes == 1 && box.Weights == 0, "Category metrics");
         var weightReads = trader.Reads;
         SortRequest.Prepare(panel._item, SortMode.Weight)!.Key(item);
-        Check(trader.Reads == weightReads, "Weight requested prices");
+        Check(item.Weights == 1 && item.Matches == 0 && item.Sizes == 0 && trader.Reads == weightReads, "Weight requested prices");
 
         supply.CurrencyCourses.Clear();
         SortingStrategy.Normal = [("Value", true), ("Weight", true)];
         var mixed = SortRequest.Prepare(panel._item, SortMode.Normal)!;
-        Check(!mixed.Blocked && mixed.Criteria is [("Weight", true)], "Mixed fallback changed priority");
+        Check(!mixed.Blocked && mixed.Plan.Active == Metrics.Weight && mixed.Criteria is [("Weight", true)], "Mixed fallback changed priority");
         SortingStrategy.Normal = [("Value", true)];
         Console.WriteLine("Passed session, rate revision, fallback and resized stack checks.");
     }
@@ -126,7 +135,11 @@ namespace StashManagementHelper.SortingStrategy
         internal static SortConfiguration LoadOrder() => new("");
         internal static List<(string, bool)> ActiveCriteria(SortConfiguration config, SortMode mode) =>
             mode switch { SortMode.Value => [("Value", true)], SortMode.Weight => [("Weight", true)], _ => [.. Normal] };
-        internal static SortKey CreateSortKey(Item item, SortConfiguration config, bool crates, double value) =>
-            new(-1, -1, 1, 1, value);
+    }
+
+    public static partial class ItemTypes
+    {
+        internal static readonly (ItemType, Func<Item, bool>)[] Matchers =
+            [(ItemType.Ammo, item => { item.Matches++; return true; })];
     }
 }

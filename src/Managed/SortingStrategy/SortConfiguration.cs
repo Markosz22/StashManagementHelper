@@ -22,7 +22,15 @@ internal sealed class SortConfiguration(string path)
     public List<ItemType> Types { get; private set; } = [.. ItemTypes.DefaultOrder];
 
     // Reload replaces these collections. An in-flight command keeps the prior generation.
-    internal SortConfiguration Snapshot() => new(path) { Criteria = Criteria, Types = Types };
+    internal SortConfiguration Snapshot() => (SortConfiguration)MemberwiseClone();
+
+    internal int[] Ranks()
+    {
+        var ranks = new int[ItemTypes.DefaultOrder.Length];
+        Array.Fill(ranks, -1);
+        for (int i = Types.Count - 1; i >= 0; i--) ranks[(int)Types[i]] = i;
+        return ranks;
+    }
 
     public SortConfiguration ReadSnapshot(Action<string> warn)
     {

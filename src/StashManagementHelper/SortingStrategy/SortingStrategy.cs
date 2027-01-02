@@ -33,13 +33,16 @@ public static class SortingStrategy
     {
         if (SortScope.Request == null && File.Exists(Editor.RuleFiles.Journal(RulesPath))) return source;
         var request = SortScope.Request ?? new SortRequest(SortScope.Mode);
-        var criteria = request.Criteria;
-        if (source.Count <= 1 || criteria.Count == 0) return source;
-        var keyed = new (Item Item, SortKey Key)[source.Count];
+        int count = source.Count;
+        if (count <= 1 || request.Criteria.Count == 0) return source;
+#if SMH_DIAGNOSTICS
+        SortTrace.Event($"ranking count={count} metrics={request.Plan.Active}");
+#endif
+        var keyed = new (Item Item, SortKey Key)[count];
 #if SMH_DIAGNOSTICS
         using (new SortTrace.Phase("native-keys"))
 #endif
-        for (var i = 0; i < source.Count; i++)
+        for (var i = 0; i < count; i++)
         {
             var item = source[i];
             keyed[i] = (item, request.Key(item));
@@ -50,8 +53,10 @@ public static class SortingStrategy
             SortTrace.Event($"Value priced={keyed.Count(pair => pair.Key.Value > 0)} of {keyed.Length} max={keyed.Max(pair => pair.Key.Value)}");
         using var phase = new SortTrace.Phase("rank-and-export");
 #endif
-        if (criteria.Count == 0) return source;
-        return [.. SortKey.Order(keyed, criteria)];
+        if (request.Criteria.Count == 0) return source;
+        var output = new ItemList(count);
+        foreach (var item in request.Plan.Order(keyed)) output.Add(item);
+        return output;
     }
 
     internal static SortConfiguration ReadSnapshot() => Config.ReadSnapshot(ItemManager.Logger.LogWarning);
@@ -60,7 +65,7 @@ public static class SortingStrategy
     {
         if (mode == SortMode.Weight) return [("Weight", true)];
         if (mode == SortMode.Value) return [("Value", true)];
-        var criteria = new List<(string Type, bool Descending)>();
+        var criteria = new List<(string Type, bool Descending)>(config.Criteria.Length);
         foreach (var type in config.Criteria)
         {
             var option = Settings.GetSortOption(type);
@@ -73,50 +78,5 @@ public static class SortingStrategy
         }
 
         return criteria;
-    }
-
-    internal static SortKey CreateSortKey(Item item, SortConfiguration config, bool countCrates, double value)
-    {
-        var size = item.CalculateCellSize();
-        return new SortKey(
-            GetContainerSize(item, countCrates),
-            GetItemType(item, config),
-            size.X * size.Y,
-            item.TotalWeight,
-            value);
-    }
-
-    private static int GetItemType(Item item, SortConfiguration config)
-    {
-        foreach (var (type, matches) in ItemTypes.Matchers)
-        {
-            if (!matches(item))
-            {
-                continue;
-            }
-
-            var index = config.Types.IndexOf(type);
-            if (index < 0)
-            {
-                ItemManager.Logger.LogDebug($"Item type {type} is not in the sort order list: {item.GetType().Name}");
-                return -1;
-            }
-
-            return index;
-        }
-
-        ItemManager.Logger.LogDebug($"Unknown item type: {item.GetType().Name}");
-        return -1;
-    }
-
-    private static float GetContainerSize(Item item, bool countCrates)
-    {
-        // Attribute IDs are IL2CPP enum wrappers. Comparing them to a boxed
-        // managed enum silently misses ContainerSize. Read the actual grids.
-        if (item is not CompoundItem compound || compound.Grids is not { Length: > 0 } grids)
-            return -1f;
-
-        var slots = SortKey.GridCapacity(grids.Select(g => g == null ? default : (g.GridWidth, g.GridHeight)));
-        return SortKey.Capacity(slots, item is SingleUseContainer, countCrates);
     }
 }

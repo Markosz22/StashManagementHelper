@@ -16,11 +16,73 @@ internal static class RegressionTests
     public static void Main()
     {
         Sorting();
+        DifferentialChecks();
         PlacementChecks();
         Preview();
         InteractivePreview();
         PointerAndPrices();
         Console.WriteLine("ManagedChecks passed.");
+    }
+
+    private static void DifferentialChecks()
+    {
+        var random = new Random(737);
+        string[] names = ["ContainerSize", "CellSize", "ItemType", "Weight", "Value", "Future"];
+        for (int run = 0; run < 300; run++)
+        {
+            var input = Enumerable.Range(0, run % 93).Select(i => (Item: i, Key: new SortKey(
+                random.Next(-1, 3), random.Next(-1, 5), random.Next(1, 4),
+                i % 11 == 0 ? float.NaN : random.Next(3), i % 7 == 0 ? double.PositiveInfinity : random.Next(5)))).ToArray();
+            var copy = input.ToArray();
+            var rules = Enumerable.Range(0, run % 8).Select(_ =>
+                (Type: names[random.Next(names.Length)], Descending: random.Next(2) == 1)).ToList();
+            static double Read(SortKey k, string name, bool desc) => name switch
+            {
+                "ContainerSize" => k.ContainerSize,
+                "CellSize" => k.CellSize,
+                "ItemType" => k.ItemType < 0 && !desc ? int.MaxValue : k.ItemType,
+                "Weight" => k.Weight,
+                "Value" => k.Value,
+                _ => 0
+            };
+            var expected = input.OrderBy(_ => 0);
+            foreach (var (name, desc) in rules)
+                expected = desc ? expected.ThenByDescending(p => Read(p.Key, name, desc))
+                    : expected.ThenBy(p => Read(p.Key, name, desc));
+            var actual = SortKey.Order(input, rules);
+            Check(input.SequenceEqual(copy) && actual.SequenceEqual(expected.Select(p => p.Item)), $"Order {run}");
+            for (int i = 1; i < actual.Length; i++)
+            {
+                var a = input[actual[i - 1]].Key;
+                var b = input[actual[i]].Key;
+                var first = rules.FirstOrDefault(r => !Read(a, r.Type, r.Descending).Equals(Read(b, r.Type, r.Descending)));
+                Check(a.DecidingRule(b, rules) == (first.Type ?? "Tie"), $"Inspector {run}");
+            }
+
+            var pieces = input.Select(p => new Piece(p.Item.ToString(), "stack", p.Key, 1, 1,
+                new Cell(p.Item, 0, false), p.Item % 13 == 0, random.Next(1, 11), 10,
+                p.Item % 2 == 0 ? "raid" : "other")).ToArray();
+            var counts = pieces.Select(p => p.Count).ToArray();
+            var original = counts.ToArray();
+            foreach (var group in Enumerable.Range(0, pieces.Length).Where(i => !pieces[i].Fixed)
+                .GroupBy(i => pieces[i].MergeGroup))
+            {
+                while (true)
+                {
+                    var partial = group.Where(i => counts[i] is > 0 and < 10)
+                        .OrderByDescending(i => counts[i]).ToArray();
+                    if (partial.Length < 2) break;
+                    int amount = Math.Min(10 - counts[partial[0]], counts[partial[^1]]);
+                    counts[partial[0]] += amount;
+                    counts[partial[^1]] -= amount;
+                }
+            }
+            var result = Simulation.Predict(new(100, 1, 0, false, false), pieces, [("CellSize", true)]);
+            var survivors = result.Items.ToDictionary(p => p.Id, p => p.Count);
+            Check(survivors.Values.Sum() == original.Sum() &&
+                pieces.Select(p => p.Count).SequenceEqual(original) &&
+                pieces.Select(p => survivors.GetValueOrDefault(p.Id)).SequenceEqual(counts), $"Stacks {run}");
+        }
     }
 
     private static void Sorting()

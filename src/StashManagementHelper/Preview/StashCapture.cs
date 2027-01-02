@@ -57,14 +57,16 @@ internal static class StashCapture
         return (Math.Max(1, size.X - Math.Max(0, f.SizeReduceRight)), size.Y);
     }
 
-    internal static Piece[] Capture(Grid grid, Func<Item, SortKey> keyFor, SortConfiguration config)
+    internal static Piece[] Capture(Grid grid, SortConfiguration config)
     {
+        var ranks = config.Ranks();
         return grid.Items.Select(item =>
         {
             var location = grid.ItemCollection[item];
             var size = item.CalculateCellSize();
             var movable = ItemManager.IsFreeToManipulate(item);
-            var key = keyFor(item);
+            var key = MetricReader.Read(item, Metrics.ContainerSize | Metrics.ItemType | Metrics.CellSize | Metrics.Weight,
+                ranks, true, 0, size.X * size.Y);
             var name = key.ItemType < 0 ? "Unknown" : config.Types[key.ItemType].ToString();
             var fold = movable ? FoldedSize(item, size) : null;
             var merge = movable && item.StackMaxSize > 1 && item.Owner != null
@@ -82,7 +84,7 @@ internal static class StashCapture
         if (Helpers.SortScope.Inside || Helpers.SortCommand.Busy) throw new InvalidOperationException("Wait for the current sort to finish.");
         var ids = before.Where(p => !p.Fixed).Select(p => p.Id).ToHashSet();
         if (ids.Count < 2) return ids.ToArray();
-        var input = new ItemList();
+        var input = new ItemList(ids.Count);
         foreach (var item in grid.Items)
             if (ids.Contains(item.Id)) input.Add(item);
         var result = ItemSorter.Sort(input);

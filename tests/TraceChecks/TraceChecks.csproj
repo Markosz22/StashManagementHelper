@@ -6,6 +6,7 @@
   </PropertyGroup>
   <Import Project="../../src/Managed/Managed.projitems" />
   <ItemGroup>
+    <Compile Include="../../src/StashManagementHelper/SortingStrategy/MetricReader.cs" />
     <Compile Include="../../src/StashManagementHelper/Helpers/SortRequest.cs" />
     <Compile Include="../../src/StashManagementHelper/Helpers/TraderExtensions.cs" />
     <Compile Include="../../src/StashManagementHelper/Helpers/SortTrace.cs" />

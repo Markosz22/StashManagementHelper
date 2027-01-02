@@ -126,6 +126,17 @@ static class InventoryChecks
             SortCommand.Tick();
         }
 
+        foreach (var second in new[] { 2, 3 })
+        {
+            var a = new Item { StackObjectsCount = 2 };
+            var b = new Item { StackObjectsCount = second };
+            grid.Items = [a, b, new() { StackObjectsCount = 7 }];
+            Begin(new() { IsCompleted = true, Value = new(false) });
+            Check(controller.Calls.Count == 1 && controller.Calls[0].Target == (second == 2 ? a : b)
+                && controller.Calls[0].Source == (second == 2 ? b : a), "Changed first pair or tie survivor");
+            SortCommand.Tick();
+        }
+        grid.Items = [.. fixture, source];
         ItemManipulator.Reject = true;
         Begin(new());
         Check(!SortCommand.Busy && controller.Calls.Count == 0, "Local rejection");

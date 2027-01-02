@@ -26,8 +26,12 @@ namespace EFT.InventoryLogic
         public string ID = "";
         public EOwnerType OwnerType;
     }
+    public class SingleUseContainer : CompoundItem { }
     public class Item
     {
+        public int Sizes, Weights, Matches;
+        public (int X, int Y) CalculateCellSize() { Sizes++; return (2, 3); }
+        public float TotalWeight { get { Weights++; return 4; } }
         public string Id = Guid.NewGuid().ToString();
         public nint Pointer = 1;
         public bool MarkedAsSpawnedInSession;

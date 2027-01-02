@@ -126,9 +126,9 @@ internal sealed class SortCommand(GridSortPanel panel, CompoundItem container,
     private bool Eligible(Item item) =>
         item.Owner?.Pointer == controller.Pointer && ItemManager.IsFreeToManipulate(item);
 
-    private static (string, bool, bool, bool) Identity(Item item) =>
+    private static (string, bool, bool, bool) Identity(Item item, bool origin) =>
         (item.StringTemplateId, item.SpawnedInSession, item.MarkedAsSpawnedInSession,
-            StackOriginPatch.Read(item) ?? false);
+            origin);
 
     private bool TryMerge()
     {
@@ -139,32 +139,36 @@ internal sealed class SortCommand(GridSortPanel panel, CompoundItem container,
             {
                 var count = item.StackObjectsCount;
                 if (count <= 0 || count >= item.StackMaxSize || !Eligible(item)) continue;
-                if (StackOriginPatch.Read(item) == null)
+                if (StackOriginPatch.Read(item) is not bool origin)
                 {
 #if SMH_DIAGNOSTICS
                     SortTrace.Event($"unknown origin count={count}");
 #endif
                     continue;
                 }
-                identity = Identity(item);
+                identity = Identity(item, origin);
 #if SMH_DIAGNOSTICS
                 SortTrace.Event($"partial count={count} fir={identity.Item2}/{identity.Item3}/{identity.Item4}");
 #endif
                 if (stacks.TryAdd(identity, item)) continue;
                 var other = stacks[identity];
-                var (source, target) = count <= other.StackObjectsCount ? (item, other) : (other, item);
+                // Keep EFT grid order. The first compatible stack wins equal counts.
+                int otherCount = other.StackObjectsCount;
+                var (source, target) = count <= otherCount ? (item, other) : (other, item);
+                int sourceCount = Math.Min(count, otherCount), targetCount = Math.Max(count, otherCount);
                 sourceId = source.Id;
                 targetId = target.Id;
                 gridPointer = grid.Pointer;
-                var amount = Math.Min(source.StackObjectsCount, target.StackMaxSize - target.StackObjectsCount);
-                remaining = source.StackObjectsCount - amount;
-                expected = target.StackObjectsCount + amount;
+                var amount = Math.Min(sourceCount, target.StackMaxSize - targetCount);
+                remaining = sourceCount - amount;
+                expected = targetCount + amount;
                 stacks.Clear();
                 if (sourceId == targetId || amount <= 0) Stop(Outcome.LocalRejection);
                 else Submit(ItemManipulator.TransferOrMerge(source, target, controller, true));
                 return true;
             }
         }
+        stacks.Clear();
         return false;
     }
 
@@ -178,7 +182,7 @@ internal sealed class SortCommand(GridSortPanel panel, CompoundItem container,
             sourceId = null;
             targetId = item.Id;
             expected = item.StackObjectsCount;
-            identity = Identity(item);
+            identity = Identity(item, StackOriginPatch.Read(item) ?? false);
             Submit(ItemManipulator.Fold(component, true, true));
             return true;
         }
@@ -193,8 +197,9 @@ internal sealed class SortCommand(GridSortPanel panel, CompoundItem container,
         {
             var id = item.Id;
             if (id != targetId && id != sourceId) continue;
-            if (sourceId != null && StackOriginPatch.Read(item) == null) return false;
-            if (grid.Pointer != gridPointer || !Eligible(item) || Identity(item) != identity) return false;
+            var origin = StackOriginPatch.Read(item);
+            if (sourceId != null && origin == null) return false;
+            if (grid.Pointer != gridPointer || !Eligible(item) || Identity(item, origin ?? false) != identity) return false;
             if (id == targetId)
             {
                 if (targetFound || item.StackObjectsCount != expected) return false;

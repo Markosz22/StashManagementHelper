@@ -61,7 +61,7 @@ internal sealed class StashSnapshot
         this.grid = grid;
         var config = Engine.ReadSnapshot();
         var timer = System.Diagnostics.Stopwatch.StartNew();
-        var pieces = StashCapture.Capture(grid, item => Engine.CreateSortKey(item, config, true, 0), config);
+        var pieces = StashCapture.Capture(grid, config);
         items = grid.Items.ToDictionary(i => i.Id);
         prices = new PreviewPrices(id =>
         {

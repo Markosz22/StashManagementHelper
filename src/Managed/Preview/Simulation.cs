@@ -55,7 +55,7 @@ internal static class Simulation
             var survivors = movable.ToDictionary(p => p.Id);
             movable = nativeOrder.Where(survivors.ContainsKey).Select(id => survivors[id]).ToArray();
         }
-        var ordered = SortKey.Order(movable.Select(p => (p, p.Key)).ToArray(), criteria).ToArray();
+        var ordered = SortKey.Order(movable.Select(p => (p, p.Key)).ToArray(), criteria);
         if (nativeOrder == null && ordered.Zip(ordered.Skip(1)).Any(pair => pair.First.Key.DecidingRule(pair.Second.Key, criteria) == "Tie"))
             warnings.Add("Ties use snapshot order. EFT may supply tied items in a different order.");
 
@@ -164,16 +164,32 @@ internal static class Simulation
         return true;
     }
 
-    private static Piece[] Merge(Piece[] source)
+    // Predict owns this array. Select by count and original ordinal without
+    // touching the snapshot or repeatedly reordering after each transfer.
+    private static Piece[] Merge(Piece[] items)
     {
-        var items = (Piece[])source.Clone();
-        var groups = Enumerable.Range(0, items.Length)
-            .Where(i => !items[i].Fixed && items[i].MergeGroup != null && items[i].Count < items[i].Limit)
-            .GroupBy(i => items[i].MergeGroup);
-        foreach (var group in groups)
+        Dictionary<string, List<int>>? groups = null;
+        for (int i = 0; i < items.Length; i++)
         {
-            var stacks = group.OrderByDescending(i => items[i].Count).ToArray();
-            int first = 0, last = stacks.Length - 1;
+            var p = items[i];
+            if (p.Fixed || p.MergeGroup == null || p.Count <= 0 || p.Count >= p.Limit) continue;
+            groups ??= new(StringComparer.Ordinal);
+            if (!groups.TryGetValue(p.MergeGroup, out var group)) groups.Add(p.MergeGroup, group = []);
+            group.Add(i);
+        }
+        if (groups == null) return items;
+
+        int ByCount(int a, int b)
+        {
+            int order = items[b].Count.CompareTo(items[a].Count);
+            return order != 0 ? order : a.CompareTo(b);
+        }
+
+        foreach (var stacks in groups.Values)
+        {
+            if (stacks.Count < 2) continue;
+            stacks.Sort(ByCount);
+            int first = 0, last = stacks.Count - 1;
             while (first < last)
             {
                 var target = items[stacks[first]];
